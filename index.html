@@ -42,7 +42,7 @@ button.refresh{border:1px solid var(--border);background:var(--surface);color:va
 button.refresh:disabled{opacity:.55;cursor:default}
 section{margin-top:1.6rem}
 h2{font-size:1.05rem;margin:0 0 .6rem}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;background:var(--surface);
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;background:var(--surface);
   border:1px solid var(--border);border-radius:1rem;padding:.4rem}
 .tabs button{border:0;background:transparent;color:var(--text);font:inherit;font-size:.9rem;font-weight:600;
   padding:.55rem .3rem;border-radius:.7rem;cursor:pointer}
@@ -50,6 +50,13 @@ h2{font-size:1.05rem;margin:0 0 .6rem}
 .tabs button[aria-selected="true"]{background:var(--accent-fill);color:var(--on-accent)}
 .tabpanel{background:var(--surface);border:1px solid var(--border);border-radius:1rem;
   padding:.4rem 1rem;margin-top:.5rem}
+ol.guide{margin:.8rem 0;padding-left:1.4rem}
+ol.guide li{margin:.7rem 0}
+ol.guide strong{display:block;margin-bottom:.15rem}
+.notice{border:1px solid var(--accent);border-radius:.8rem;padding:.7rem .9rem;margin:.8rem 0;background:var(--bg)}
+.notice strong{display:block;margin-bottom:.2rem}
+dl.glossary{margin:.6rem 0} dl.glossary dt{font-weight:700;margin-top:.55rem} dl.glossary dd{margin:.1rem 0 0}
+.guide-refs{margin:.4rem 0 .8rem;padding-left:1.2rem}
 .hero .label{font-size:.75rem;letter-spacing:.04em;text-transform:uppercase;color:var(--dim)}
 .hero .ago{font-size:2.6rem;font-weight:700;color:var(--accent);line-height:1.15}
 .hero .line{font-size:1rem}
@@ -87,7 +94,7 @@ button.more{width:100%;margin-top:.8rem;border:1px solid var(--border);backgroun
 .presets button{border:1px solid var(--border);background:var(--surface);color:var(--text);
   border-radius:999px;padding:.3rem .7rem;font:inherit;font-size:.85rem;cursor:pointer}
 .calc-out{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1rem}
-@media (max-width:30rem){.calc-out{grid-template-columns:1fr}.hero .ago{font-size:2.1rem}.tabs{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:30rem){.calc-out{grid-template-columns:1fr}.hero .ago{font-size:2.1rem}.tabs{grid-template-columns:repeat(2,1fr)}.tabs button:last-child{grid-column:1/-1}}
 footer{margin-top:2rem;border-top:1px solid var(--border);padding-top:1rem}
 </style>
 </head>
@@ -177,14 +184,14 @@ const STRINGS = {
   pt: {
     coinAlt: "Moeda Bitcoin dourada",
     refresh: "Atualizar", updating: "A atualizar…",
-    updatedAt: t => "Atualizado às " + t,
-    lastUpdate: t => "Última atualização às " + t,
+    updatedAt: t => "Atualizado: " + t,
+    lastUpdate: t => "Última atualização: " + t,
     updateFailed: "Não foi possível atualizar; a mostrar os dados mais recentes.",
     loading: "A carregar blocos da mempool.space…",
     noData: "Sem dados da rede de momento.",
     noDataHint: "A mempool.space não respondeu. Tente novamente dentro de alguns instantes.",
     retry: "Tentar novamente",
-    tabs: ["O que é o Bitcoin?", "O que é a Mineração?", "E os Mini Miners?", "Mini Miners Ligados"],
+    tabs: ["O que é o Bitcoin?", "O que é a Mineração?", "E os Mini Miners?", "Mini Miners Ligados", "Guia de Mineração"],
     about: [
       ["O Bitcoin é uma forma de dinheiro digital que funciona sem banco nem empresa intermediária. As transações são registadas numa cadeia pública de blocos, a blockchain, à qual se acrescenta um bloco novo aproximadamente de dez em dez minutos. Nenhuma entidade isolada controla a rede: qualquer pessoa pode verificar as regras com o seu próprio nó. A emissão total está limitada a 21 milhões de bitcoin. Quem detém as próprias chaves controla os próprios fundos, sem depender de terceiros — é essa a base da soberania que esta página acompanha."],
       ["A mineração é o processo que acrescenta blocos à cadeia e protege a rede. Os miners competem para encontrar, por tentativa e erro, um valor que satisfaça a dificuldade exigida — o mecanismo conhecido como proof-of-work. Quem encontra um bloco válido recebe a recompensa fixa do bloco e as taxas das transações incluídas. A dificuldade é ajustada periodicamente para manter o ritmo médio de um bloco aproximadamente de dez em dez minutos. É este custo computacional que torna impraticável reescrever o histórico ou censurar transações.",
@@ -193,6 +200,29 @@ const STRINGS = {
        "Entre os equipamentos domésticos mais conhecidos contam-se o Bitaxe, o NerdQAxe++, o NerdMiner, o Lucky Miner e o FutureBit Apollo, com dimensões, consumos e hashrates distintos. Esta enumeração é apenas informativa e não constitui recomendação de aquisição.",
        "O valor dos mini miners não está no lucro esperado. Está na descentralização: cada miner doméstico acrescenta diversidade geográfica e de equipamento à rede, e cada bloco encontrado em modo solo demonstra que a mineração não está reservada a grandes instalações."]
     ],
+    guideIntro: "Este guia resume, de forma prática, o que é necessário para pôr um mini miner a funcionar em casa e os cuidados a ter. Não substitui a documentação do fabricante do equipamento nem a da pool escolhida.",
+    guideNoticeTitle: "Aviso importante",
+    guideNotice: "Este conteúdo é apenas educativo e informativo. Não é aconselhamento financeiro nem recomendação de investimento ou de compra, e não pretende induzir ninguém a gastar dinheiro. Minerar envolve custos e riscos e pode não gerar qualquer retorno. Cada pessoa deve avaliar a sua própria situação e, se necessário, procurar aconselhamento profissional.",
+    guide: [
+      ["Antes de começar", "É necessário um mini miner, uma fonte de alimentação adequada, ligação à rede doméstica e um endereço Bitcoin próprio. Confirme sempre a tensão exigida pelo modelo: por exemplo, a documentação do Bitaxe Gamma indica alimentação de 5 V com mais de 4 A, sendo frequentemente necessária uma fonte de 25 a 30 W, e arrefecimento ativo. Uma tensão incorreta pode danificar o equipamento. Para estimar o custo mensal da eletricidade, utilize a fórmula: potência em watts ÷ 1 000 × 24 horas × 30 dias × tarifa em euros por kWh. A título meramente ilustrativo, um equipamento de 20 W consome cerca de 14,4 kWh por mês; a uma tarifa hipotética de 0,20 €/kWh, o custo seria de cerca de 2,88 € por mês, antes de impostos e taxas aplicáveis."],
+      ["Segurança das chaves e do firmware", "Utilize um endereço da sua própria carteira. Nunca partilhe a seed, a frase de recuperação ou chaves privadas com qualquer pessoa ou serviço: para minerar, a pool apenas necessita do endereço público. Descarregue firmware somente das fontes oficiais do projeto ou do fabricante, confirme que corresponde exatamente ao modelo e siga as instruções de verificação quando existirem. Evite firmware de origem desconhecida e tenha especial cautela com overclocking, que aumenta consumo, calor e risco de avaria."],
+      ["Solo ou pool convencional", "Numa pool convencional, o trabalho de muitos miners é combinado e os pagamentos tendem a ser pequenos e mais regulares, proporcionais à contribuição e sujeitos às regras e taxas da pool. Em modo solo, o miner concorre sozinho: se encontrar um bloco, recebe a recompensa integral para o endereço configurado, mas a probabilidade é reduzida e esse momento pode nunca ocorrer. As shares são provas parciais de trabalho enviadas à pool; servem para medir a contribuição e confirmar o funcionamento, mas uma share aceite não significa que um bloco tenha sido encontrado."],
+      ["Configuração passo a passo", "Ligue o equipamento à rede doméstica e aceda à sua interface de configuração a partir de um dispositivo na mesma rede. Indique o servidor e a porta da pool, o seu endereço Bitcoin seguido, quando aplicável, de um ponto e do nome do worker, e a palavra-passe indicada pela pool. Como exemplo neutro, a Public Pool publica para mineração solo o servidor public-pool.io na porta 3333, ou na porta 4333 com TLS quando o firmware o suporta; confirme sempre os dados atuais na página oficial da pool. Reveja o endereço completo antes de guardar: um endereço incorreto pode dirigir uma eventual recompensa para outra pessoa."],
+      ["Verificação e resolução de problemas", "Após guardar e reiniciar, confirme se o equipamento está ligado à pool, se as shares estão a ser aceites, se o hashrate se aproxima do valor esperado e se a temperatura se mantém dentro dos limites do fabricante. Algumas shares rejeitadas podem ocorrer, por exemplo por trabalho já ultrapassado; uma proporção persistentemente elevada merece investigação. Se não houver ligação, verifique alimentação, Wi-Fi ou cabo, servidor, porta e endereço. Se o hashrate cair ou houver reinícios, verifique temperatura, ventilação, fonte de alimentação e estabilidade da rede."],
+      ["Manutenção", "Mantenha o equipamento ventilado, afastado de materiais inflamáveis e com a ventoinha e o dissipador limpos de pó. Utilize uma fonte de alimentação de qualidade, com a tensão correta e margem de potência adequada. Atualize o firmware apenas quando compreender as alterações e puder acompanhar o processo; não desligue a alimentação durante uma atualização. Registe a configuração utilizada para facilitar futuras verificações."],
+      ["Expectativas e riscos", "A mineração doméstica não garante rendimento. Os custos de aquisição e eletricidade podem nunca ser recuperados, a dificuldade da rede pode subir, a recompensa fixa diminui nos halvings e o valor do bitcoin varia. Em modo solo, a variância é extrema: pode nunca ser encontrado um bloco. Considere a atividade, acima de tudo, uma forma de aprendizagem e de participação na rede, e não uma promessa de ganho."]
+    ],
+    guideGlossaryTitle: "Glossário",
+    guideGlossary: [
+      ["Hashrate", "Velocidade das tentativas de hash por segundo, medida por exemplo em TH/s num mini miner e em EH/s na rede no seu conjunto."],
+      ["Share", "Prova parcial de trabalho enviada à pool para demonstrar contribuição; não equivale a encontrar um bloco."],
+      ["Dificuldade", "Nível de exigência ajustado pela rede para manter, em média, um bloco aproximadamente de dez em dez minutos."],
+      ["Worker", "Nome que identifica um equipamento ou uma instância de mineração junto da pool."],
+      ["Pool", "Serviço que coordena trabalho de mineração; pode distribuir pagamentos ou, em modo solo, atribuir o bloco a quem o encontra."],
+      ["Bloco", "Conjunto de transações acrescentado à blockchain, com recompensa fixa e taxas para quem o encontra validamente."]
+    ],
+    guideRefsTitle: "Referências oficiais",
+    guideClosing: "Lembrete: este guia é apenas educativo e informativo. Não é aconselhamento financeiro nem recomendação de investimento ou de compra, e não pretende induzir ninguém a gastar dinheiro. Minerar envolve custos e riscos e pode não gerar qualquer retorno.",
     poolIntro: "Dispositivos ligados à Public Pool no momento da leitura, por equipamento reportado.",
     poolDevices: "Dispositivos ligados",
     poolHashrate: "Hashrate combinado",
@@ -210,7 +240,7 @@ const STRINGS = {
     blocksBefore: n => n + " blocos antes do atual",
     viewOnMempool: "Ver na mempool.space",
     newerUnknown: (h, ago) => "Existe um bloco Unknown mais recente (miner ou pool não identificados): bloco " + h + ", " + ago + ".",
-    unknownHeroNote: "Unknown significa que a pool não foi identificada; não constitui confirmação de mineração solo.",
+    unknownHeroNote: "Unknown significa que a pool não foi identificada; não permite, por si só, concluir que se tratou de mineração solo.",
     networkTitle: "A rede agora",
     price: v => "Preço: 1 BTC ≈ " + v,
     priceUpdating: "Preço: a atualizar…",
@@ -221,9 +251,9 @@ const STRINGS = {
     difficulty: "Dificuldade atual",
     nextAdjustment: "Próximo ajuste de dificuldade",
     adjustmentLine: (n, date, h) => "Faltam " + n + " blocos · estimado para " + date + ", no bloco " + h + ".",
-    difficultyDown: " Dificuldade em descida: cada hash passa a valer ligeiramente mais.",
+    difficultyDown: " Dificuldade em descida: a probabilidade de encontrar um bloco aumenta ligeiramente.",
     difficultyUp: " Dificuldade em subida: a probabilidade de encontrar um bloco diminui ligeiramente.",
-    halvingLine: (n, h, date, from, to) => "Próximo halving — Faltam " + n + " blocos (bloco " + h + "), com data estimada de " + date + ", assumindo cerca de 10 minutos por bloco. A recompensa fixa diminui de " + from + " para " + to + " BTC.",
+    halvingLine: (n, h, date, from, to) => "Próximo halving — Faltam " + n + " blocos (bloco " + h + "), com data estimada de " + date + ", assumindo uma média de cerca de 10 minutos por bloco. A recompensa fixa diminui de " + from + " para " + to + " BTC.",
     historyTitle: "Blocos no radar",
     scopeLine: (total, solo, unknown) => "Histórico desde 16 de maio de 2022 (criação do <a href=\"https://github.com/skot/bitaxe\" target=\"_blank\" rel=\"noopener\">repositório original do Bitaxe no GitHub</a>) até à data atual: " + total + " blocos no total — " + solo + " solo · " + unknown + " Unknown.",
     scopeLoading: date => "A alargar o histórico até " + date + " (criação do repositório original do Bitaxe no GitHub)…",
@@ -247,21 +277,21 @@ const STRINGS = {
     years: n => n + " anos", days: n => n + " dias",
     calcNote: "A probabilidade é reduzida, mas há quem consiga encontrar um bloco: é para registar esses momentos que a lista acima existe.",
     methodologyTitle: "Fontes e metodologia",
-    methodology: "Os dados provêm da API pública da mempool.space: blocos, taxas, mempool, hashrate e dificuldade. A página atualiza ao abrir, quando os dados têm mais de dois minutos, e através do botão Atualizar; os valores mais recentes ficam guardados neste navegador para apresentação imediata. O preço é apresentado apenas em euros, a partir da mempool.space e, quando esta não responde, de uma fonte pública alternativa. Consideram-se blocos solo os atribuídos às pools Solo CK, Public Pool, Braiins Solo e FutureBit Apollo Solo, nas quais quem encontra o bloco recebe a recompensa integral. Unknown não é confirmação de mineração solo. O histórico recua a 16 de maio de 2022, data de criação do repositório original do Bitaxe. A data do halving é uma estimativa, assumindo cerca de 10 minutos por bloco. A contagem de mini miners ligados provém do ponto de acesso público da Public Pool e refere-se apenas a essa pool. Esta página não pede contas nem chaves: é apenas leitura de dados públicos da rede.",
-    methodology2: "Solo designa blocos de pools em que quem encontra o bloco recebe a recompensa integral. Unknown significa “desconhecido”: a pool não foi identificada, pelo que o bloco pode ter origem num miner solo privado, numa pool sem assinatura conhecida ou em hashrate alugado. Não constitui, por isso, confirmação de mineração solo.",
+    methodology: "Os dados provêm da API pública da mempool.space: blocos, taxas, mempool, hashrate e dificuldade. A página atualiza ao abrir, quando os dados têm mais de dois minutos, e através do botão Atualizar; os valores mais recentes ficam guardados neste navegador para apresentação imediata. O preço é apresentado apenas em euros, a partir da mempool.space e, quando esta não responde, de uma fonte pública alternativa. Consideram-se blocos solo os atribuídos às pools Solo CK, Public Pool, Braiins Solo e FutureBit Apollo Solo, nas quais quem encontra o bloco recebe a recompensa integral. Não permite, por si só, concluir que se tratou de mineração solo. O histórico recua a 16 de maio de 2022, data de criação do repositório original do Bitaxe. A data do halving é uma estimativa, assumindo uma média de cerca de 10 minutos por bloco. A contagem de mini miners ligados provém do ponto de acesso público da Public Pool e refere-se apenas a essa pool. Esta página não pede contas nem chaves: é apenas leitura de dados públicos da rede. O conteúdo desta página, incluindo o Guia de Mineração, é apenas educativo e informativo: não é aconselhamento financeiro nem recomendação de investimento ou de compra, e não pretende induzir ninguém a gastar dinheiro. Minerar envolve custos e riscos e pode não gerar qualquer retorno.",
+    methodology2: "Solo designa blocos de pools em que quem encontra o bloco recebe a recompensa integral. Unknown significa “desconhecido”: a pool não foi identificada, pelo que o bloco pode ter origem num miner solo privado, numa pool sem assinatura conhecida ou em hashrate alugado. Não permite, por isso, concluir que se tratou de mineração solo.",
     sourceLine: "Fonte: <a href=\"https://mempool.space\" target=\"_blank\" rel=\"noopener\">mempool.space</a>. Apenas leitura de dados públicos da rede."
   },
   en: {
     coinAlt: "Golden Bitcoin coin",
     refresh: "Refresh", updating: "Updating…",
-    updatedAt: t => "Updated at " + t,
-    lastUpdate: t => "Last updated at " + t,
+    updatedAt: t => "Updated: " + t,
+    lastUpdate: t => "Last updated: " + t,
     updateFailed: "Update failed; showing the most recent data.",
     loading: "Loading blocks from mempool.space…",
     noData: "No network data at the moment.",
     noDataHint: "mempool.space did not respond. Please try again in a few moments.",
     retry: "Try again",
-    tabs: ["What is Bitcoin?", "What is Mining?", "And Mini Miners?", "Connected Mini Miners"],
+    tabs: ["What is Bitcoin?", "What is Mining?", "And Mini Miners?", "Connected Mini Miners", "Mining Guide"],
     about: [
       ["Bitcoin is a form of digital money that operates without a bank or an intermediary company. Transactions are recorded in a public chain of blocks, the blockchain, to which a new block is added approximately every ten minutes. No single entity controls the network: anyone can verify the rules with their own node. Total issuance is limited to 21 million bitcoin. Whoever holds their own keys controls their own funds, without depending on third parties — that is the basis of the sovereignty this page follows."],
       ["Mining is the process that adds blocks to the chain and protects the network. Miners compete to find, by trial and error, a value that meets the required difficulty — the mechanism known as proof-of-work. Whoever finds a valid block receives the fixed block reward and the fees of the included transactions. Difficulty is adjusted periodically to maintain an average pace of one block approximately every ten minutes. It is this computational cost that makes it impractical to rewrite history or censor transactions.",
@@ -270,6 +300,29 @@ const STRINGS = {
        "Among the best-known home devices are the Bitaxe, the NerdQAxe++, the NerdMiner, the Lucky Miner and the FutureBit Apollo, with different sizes, power consumption and hashrates. This list is provided for information only and does not constitute a recommendation to purchase.",
        "The value of mini miners does not lie in expected profit. It lies in decentralisation: each home miner adds geographic and equipment diversity to the network, and each block found in solo mode demonstrates that mining is not reserved for large installations."]
     ],
+    guideIntro: "This guide summarises, in practical terms, what is needed to run a mini miner at home and the care required. It does not replace the documentation for the equipment or for the chosen pool.",
+    guideNoticeTitle: "Important notice",
+    guideNotice: "This content is educational and informational only. It is not financial advice or a recommendation to invest or to purchase anything, and it is not intended to induce anyone to spend money. Mining involves costs and risks and may produce no return at all. Each person should assess their own situation and, if necessary, seek professional advice.",
+    guide: [
+      ["Before you start", "You need a mini miner, a suitable power supply, a connection to the home network and your own Bitcoin address. Always confirm the voltage required by the model: for example, the Bitaxe Gamma documentation specifies a 5 V supply delivering more than 4 A, with a 25 to 30 W supply often required, and active cooling. An incorrect voltage can damage the equipment. To estimate the monthly electricity cost, use this formula: power in watts ÷ 1,000 × 24 hours × 30 days × tariff in euros per kWh. Purely by way of illustration, a 20 W device uses about 14.4 kWh per month; at a hypothetical tariff of €0.20/kWh, the cost would be about €2.88 per month, before applicable taxes and charges."],
+      ["Key and firmware security", "Use an address from your own wallet. Never share your seed, recovery phrase or private keys with any person or service: for mining, the pool only needs the public address. Download firmware only from the project's or manufacturer's official sources, confirm that it matches the exact model and follow any verification instructions provided. Avoid firmware of unknown origin and take particular care with overclocking, which increases power consumption, heat and the risk of failure."],
+      ["Solo or a conventional pool", "In a conventional pool, the work of many miners is combined and payments tend to be small and more regular, in proportion to the contribution and subject to the pool's rules and fees. In solo mode, the miner competes alone: if it finds a block, it receives the full reward at the configured address, but the probability is low and that moment may never occur. Shares are partial proofs of work sent to the pool; they measure contribution and confirm operation, but an accepted share does not mean that a block has been found."],
+      ["Step-by-step configuration", "Connect the device to the home network and open its configuration interface from a device on the same network. Enter the pool server and port, your Bitcoin address followed, where applicable, by a full stop and the worker name, and the password specified by the pool. As a neutral example, Public Pool publishes the server public-pool.io on port 3333 for solo mining, or on port 4333 with TLS where the firmware supports it; always confirm the current details on the pool's official page. Check the full address before saving: an incorrect address may direct any reward to someone else."],
+      ["Verification and troubleshooting", "After saving and restarting, confirm that the device is connected to the pool, that shares are being accepted, that the hashrate is close to the expected value and that the temperature remains within the manufacturer's limits. Some rejected shares can occur, for example because the work is already stale; a persistently high proportion should be investigated. If there is no connection, check the power supply, Wi-Fi or cable, server, port and address. If the hashrate falls or the device restarts, check temperature, ventilation, the power supply and network stability."],
+      ["Maintenance", "Keep the equipment ventilated, away from flammable materials, and keep the fan and heatsink free of dust. Use a good-quality power supply with the correct voltage and an adequate power margin. Update firmware only when you understand the changes and can monitor the process; do not disconnect the power during an update. Record the configuration used to make future checks easier."],
+      ["Expectations and risks", "Home mining does not guarantee income. Purchase and electricity costs may never be recovered, network difficulty may rise, the fixed reward decreases at halvings and the value of bitcoin varies. In solo mode, variance is extreme: a block may never be found. Regard the activity, above all, as a way to learn and to participate in the network, not as a promise of earnings."]
+    ],
+    guideGlossaryTitle: "Glossary",
+    guideGlossary: [
+      ["Hashrate", "The rate of hash attempts per second, measured for example in TH/s for a mini miner and in EH/s for the network as a whole."],
+      ["Share", "A partial proof of work sent to the pool to demonstrate contribution; it is not equivalent to finding a block."],
+      ["Difficulty", "The level of difficulty adjusted by the network to maintain, on average, one block approximately every ten minutes."],
+      ["Worker", "A name identifying a device or mining instance to the pool."],
+      ["Pool", "A service that coordinates mining work; it may distribute payments or, in solo mode, assign the block to whoever finds it."],
+      ["Block", "A set of transactions added to the blockchain, with a fixed reward and fees for whoever validly finds it."]
+    ],
+    guideRefsTitle: "Official references",
+    guideClosing: "Reminder: this guide is educational and informational only. It is not financial advice or a recommendation to invest or to purchase anything, and it is not intended to induce anyone to spend money. Mining involves costs and risks and may produce no return at all.",
     poolIntro: "Devices connected to Public Pool at the time of reading, by reported equipment.",
     poolDevices: "Connected devices",
     poolHashrate: "Combined hashrate",
@@ -287,7 +340,7 @@ const STRINGS = {
     blocksBefore: n => n + " blocks before the current one",
     viewOnMempool: "View on mempool.space",
     newerUnknown: (h, ago) => "There is a more recent Unknown block (unidentified miner or pool): block " + h + ", " + ago + ".",
-    unknownHeroNote: "Unknown means the pool was not identified; it is not confirmation of solo mining.",
+    unknownHeroNote: "Unknown means the pool was not identified; on its own, it does not establish that the block was solo mined.",
     networkTitle: "The network now",
     price: v => "Price: 1 BTC ≈ " + v,
     priceUpdating: "Price: updating…",
@@ -298,9 +351,9 @@ const STRINGS = {
     difficulty: "Current difficulty",
     nextAdjustment: "Next difficulty adjustment",
     adjustmentLine: (n, date, h) => n + " blocks remaining · estimated for " + date + ", at block " + h + ".",
-    difficultyDown: " Difficulty is falling: each hash becomes worth slightly more.",
+    difficultyDown: " Difficulty is falling: the probability of finding a block increases slightly.",
     difficultyUp: " Difficulty is rising: the probability of finding a block decreases slightly.",
-    halvingLine: (n, h, date, from, to) => "Next halving — " + n + " blocks remaining (block " + h + "), with an estimated date of " + date + ", assuming approximately 10 minutes per block. The fixed reward decreases from " + from + " to " + to + " BTC.",
+    halvingLine: (n, h, date, from, to) => "Next halving — " + n + " blocks remaining (block " + h + "), with an estimated date of " + date + ", assuming an average of approximately 10 minutes per block. The fixed reward decreases from " + from + " to " + to + " BTC.",
     historyTitle: "Blocks on the radar",
     scopeLine: (total, solo, unknown) => "History from 16 May 2022 (creation of the <a href=\"https://github.com/skot/bitaxe\" target=\"_blank\" rel=\"noopener\">original Bitaxe repository on GitHub</a>) to the present date: " + total + " blocks in total — " + solo + " solo · " + unknown + " Unknown.",
     scopeLoading: date => "Extending the history back to " + date + " (creation of the original Bitaxe repository on GitHub)…",
@@ -324,8 +377,8 @@ const STRINGS = {
     years: n => n + " years", days: n => n + " days",
     calcNote: "The probability is low, but some miners do find a block: the list above exists to record those moments.",
     methodologyTitle: "Sources and methodology",
-    methodology: "Data comes from the public mempool.space API: blocks, fees, mempool, hashrate and difficulty. The page refreshes on opening, when data is more than two minutes old, and through the Refresh button; the most recent values are stored in this browser for immediate display. The price is shown in euros only, from mempool.space and, when it does not respond, from an alternative public source. Solo blocks are those attributed to the Solo CK, Public Pool, Braiins Solo and FutureBit Apollo Solo pools, in which whoever finds the block receives the full reward. Unknown is not confirmation of solo mining. The history goes back to 16 May 2022, the creation date of the original Bitaxe repository. The halving date is an estimate, assuming approximately 10 minutes per block. The connected mini miner count comes from the public Public Pool endpoint and refers to that pool only. This page asks for no accounts and no keys: it only reads public network data.",
-    methodology2: "Solo designates blocks from pools in which whoever finds the block receives the full reward. Unknown means “unidentified”: the pool was not identified, so the block may originate from a private solo miner, a pool without a known signature, or rented hashrate. It is therefore not confirmation of solo mining.",
+    methodology: "Data comes from the public mempool.space API: blocks, fees, mempool, hashrate and difficulty. The page refreshes on opening, when data is more than two minutes old, and through the Refresh button; the most recent values are stored in this browser for immediate display. The price is shown in euros only, from mempool.space and, when it does not respond, from an alternative public source. Solo blocks are those attributed to the Solo CK, Public Pool, Braiins Solo and FutureBit Apollo Solo pools, in which whoever finds the block receives the full reward. On its own, it does not establish that the block was solo mined. The history goes back to 16 May 2022, the creation date of the original Bitaxe repository. The halving date is an estimate, assuming an average of approximately 10 minutes per block. The connected mini miner count comes from the public Public Pool endpoint and refers to that pool only. This page asks for no accounts and no keys: it only reads public network data. The content of this page, including the Mining Guide, is educational and informational only: it is not financial advice or a recommendation to invest or to purchase anything, and it is not intended to induce anyone to spend money. Mining involves costs and risks and may produce no return at all.",
+    methodology2: "Solo designates blocks from pools in which whoever finds the block receives the full reward. Unknown means “unidentified”: the pool was not identified, so the block may originate from a private solo miner, a pool without a known signature, or rented hashrate. It therefore does not establish that the block was solo mined.",
     sourceLine: "Source: <a href=\"https://mempool.space\" target=\"_blank\" rel=\"noopener\">mempool.space</a>. Public network data only, read-only."
   }
 };
@@ -561,7 +614,7 @@ function renderTabs() {
   ).join("");
   $("tabpanels").innerHTML = openTab < 0 ? "" :
     '<div class="tabpanel" role="tabpanel" id="panel-' + openTab + '" aria-labelledby="tab-' + openTab + '">' +
-    (openTab === 3 ? poolPanelHtml() : s.about[openTab].map(p => "<p>" + esc(p) + "</p>").join("")) + "</div>";
+    (openTab === 3 ? poolPanelHtml() : openTab === 4 ? guidePanelHtml() : s.about[openTab].map(p => "<p>" + esc(p) + "</p>").join("")) + "</div>";
   Array.from($("tablist").children).forEach((btn, i) => {
     btn.addEventListener("click", () => { openTab = openTab === i ? -1 : i; renderTabs(); });
     btn.addEventListener("keydown", ev => {
@@ -573,6 +626,27 @@ function renderTabs() {
       if (next !== null) { ev.preventDefault(); openTab = next; renderTabs(); $("tab-" + next).focus(); }
     });
   });
+}
+
+function guidePanelHtml() {
+  const s = t();
+  return '<div class="notice"><strong>' + esc(s.guideNoticeTitle) + "</strong>" + esc(s.guideNotice) + "</div>" +
+    "<p>" + esc(s.guideIntro) + "</p>" +
+    '<ol class="guide">' + s.guide.map(step =>
+      "<li><strong>" + esc(step[0]) + "</strong>" + esc(step[1]) + "</li>"
+    ).join("") + "</ol>" +
+    "<h3>" + esc(s.guideGlossaryTitle) + "</h3>" +
+    '<dl class="glossary">' + s.guideGlossary.map(item =>
+      "<dt>" + esc(item[0]) + "</dt><dd>" + esc(item[1]) + "</dd>"
+    ).join("") + "</dl>" +
+    "<h3>" + esc(s.guideRefsTitle) + "</h3>" +
+    '<ul class="guide-refs">' +
+    '<li><a href="https://github.com/bitaxeorg/ESP-Miner" target="_blank" rel="noopener">ESP-Miner (firmware Bitaxe)</a></li>' +
+    '<li><a href="https://github.com/bitaxeorg/bitaxeGamma" target="_blank" rel="noopener">Bitaxe Gamma</a></li>' +
+    '<li><a href="https://web.public-pool.io" target="_blank" rel="noopener">Public Pool</a></li>' +
+    '<li><a href="https://mempool.space" target="_blank" rel="noopener">mempool.space</a></li>' +
+    "</ul>" +
+    '<div class="notice">' + esc(s.guideClosing) + "</div>";
 }
 
 function poolPanelHtml() {
@@ -607,7 +681,7 @@ function render() {
   rb.textContent = refreshing ? s.updating : s.refresh;
   rb.disabled = refreshing;
 
-  const timeStr = state.savedAt ? new Intl.DateTimeFormat(locale(), { hour: "2-digit", minute: "2-digit" }).format(new Date(state.savedAt)) : "";
+  const timeStr = state.savedAt ? new Intl.DateTimeFormat(locale(), { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(state.savedAt)) : "";
   $("status").textContent = refreshing ? s.updating
     : refreshFailed ? s.updateFailed
     : state.savedAt ? s.updatedAt(timeStr) : "";
