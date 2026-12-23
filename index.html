@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="SoloBloco Radar — blocos Bitcoin solo e Unknown desde a criação do Bitaxe, com a rede ao vivo. Apenas leitura de dados públicos, sem contas nem chaves.">
+<title>SoloBloco Radar</title>
+<link rel="icon" href="assets/bitcoin-coin.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#faf6f0; --surface:#ffffff; --text:#221a12; --dim:#7a6a58; --border:#e7dccb;
+  --accent:#b45f06; --accent-fill:#f7931a; --on-accent:#221a12;
+  --good:#15803d; --bad:#b91c1c;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0c0a08; --surface:#161210; --text:#f5efe8; --dim:#a89c8d; --border:#2a221b;
+    --accent:#f7931a; --accent-fill:#f7931a; --on-accent:#1a1206;
+    --good:#4ade80; --bad:#f87171;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.55;-webkit-text-size-adjust:100%}
+main{max-width:42rem;margin:0 auto;padding:1rem 1rem 2.5rem}
+a{color:var(--accent)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.dim{color:var(--dim)} .small{font-size:.8rem} .xs{font-size:.75rem}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:.6rem;min-width:0}
+.brand img{width:32px;height:32px;flex:none}
+.controls{display:flex;align-items:center;gap:.5rem}
+.lang{display:flex;border:1px solid var(--border);border-radius:999px;overflow:hidden;background:var(--surface)}
+.lang button{display:flex;align-items:center;gap:.35rem;border:0;background:transparent;color:var(--text);
+  padding:.35rem .7rem;font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent-fill);color:var(--on-accent)}
+.lang svg{width:18px;height:12px;border-radius:2px;box-shadow:0 0 0 1px var(--border)}
+button.refresh{border:1px solid var(--border);background:var(--surface);color:var(--text);
+  border-radius:999px;padding:.35rem .8rem;font:inherit;font-size:.85rem;cursor:pointer}
+button.refresh:disabled{opacity:.55;cursor:default}
+section{margin-top:1.6rem}
+h2{font-size:1.05rem;margin:0 0 .6rem}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;background:var(--surface);
+  border:1px solid var(--border);border-radius:1rem;padding:.4rem}
+.tabs button{border:0;background:transparent;color:var(--text);font:inherit;font-size:.9rem;font-weight:600;
+  padding:.55rem .3rem;border-radius:.7rem;cursor:pointer}
+.tabs button:hover{background:var(--bg)}
+.tabs button[aria-selected="true"]{background:var(--accent-fill);color:var(--on-accent)}
+.tabpanel{background:var(--surface);border:1px solid var(--border);border-radius:1rem;
+  padding:.4rem 1rem;margin-top:.5rem}
+.hero .label{font-size:.75rem;letter-spacing:.04em;text-transform:uppercase;color:var(--dim)}
+.hero .ago{font-size:2.6rem;font-weight:700;color:var(--accent);line-height:1.15}
+.hero .line{font-size:1rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:1rem;padding:1rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.stat .k{font-size:.75rem;color:var(--dim)}
+.stat .v{font-size:1.25rem;font-weight:600}
+.stat .d{font-size:.75rem;color:var(--dim)}
+.wide{grid-column:1/-1}
+.adjust{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-top:1rem}
+.adjust .pct{font-size:1.25rem;font-weight:700}
+.progress{height:.5rem;background:var(--border);border-radius:999px;overflow:hidden;margin:.4rem 0}
+.progress>div{height:100%;background:var(--accent-fill);width:0}
+.filters{display:flex;gap:.4rem;margin:.8rem 0}
+.filters button{border:1px solid var(--border);background:var(--surface);color:var(--text);
+  border-radius:999px;padding:.35rem .9rem;font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--accent-fill);color:var(--on-accent);border-color:transparent}
+ul.blocks{list-style:none;margin:0;padding:0}
+ul.blocks li{border-top:1px solid var(--border)}
+ul.blocks a{display:flex;align-items:center;gap:.8rem;padding:.65rem .2rem;color:var(--text);text-decoration:none}
+ul.blocks a:hover{background:var(--surface)}
+.badge{width:36px;height:36px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700}
+.badge.solo{background:var(--accent-fill);color:var(--on-accent)}
+.badge.unknown{border:1px solid var(--border);color:var(--dim)}
+.block-main{flex:1;min-width:0}
+.tag{font-size:.65rem;font-weight:700;letter-spacing:.05em;margin-left:.45rem}
+.tag.solo{color:var(--accent)} .tag.unknown{color:var(--dim)}
+.reward{font-weight:600;white-space:nowrap}
+button.more{width:100%;margin-top:.8rem;border:1px solid var(--border);background:var(--surface);color:var(--text);
+  border-radius:.8rem;padding:.6rem;font:inherit;font-weight:600;cursor:pointer}
+.calc-input{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.calc-input input{width:8rem;padding:.5rem .7rem;border:1px solid var(--border);border-radius:.6rem;
+  background:var(--surface);color:var(--text);font:inherit}
+.presets{display:flex;gap:.4rem}
+.presets button{border:1px solid var(--border);background:var(--surface);color:var(--text);
+  border-radius:999px;padding:.3rem .7rem;font:inherit;font-size:.85rem;cursor:pointer}
+.calc-out{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1rem}
+@media (max-width:30rem){.calc-out{grid-template-columns:1fr}.hero .ago{font-size:2.1rem}.tabs{grid-template-columns:repeat(2,1fr)}}
+footer{margin-top:2rem;border-top:1px solid var(--border);padding-top:1rem}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <img src="assets/bitcoin-coin.svg" alt="" id="coin">
+      <div class="small dim" id="status" role="status"></div>
+    </div>
+    <div class="controls">
+      <div class="lang" role="group" aria-label="Idioma / Language">
+        <button id="lang-pt" type="button" aria-label="Português" aria-pressed="true">
+          <svg viewBox="0 0 18 12" aria-hidden="true"><rect width="7.2" height="12" fill="#046a38"/><rect x="7.2" width="10.8" height="12" fill="#da291c"/><circle cx="7.2" cy="6" r="2.6" fill="#ffe900" stroke="#000" stroke-width=".4"/></svg>PT
+        </button>
+        <button id="lang-en" type="button" aria-label="English" aria-pressed="false">
+          <svg viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#012169"/><path d="M0 0l18 12M18 0L0 12" stroke="#fff" stroke-width="2.4"/><path d="M0 0l18 12M18 0L0 12" stroke="#c8102e" stroke-width="1"/><path d="M9 0v12M0 6h18" stroke="#fff" stroke-width="4"/><path d="M9 0v12M0 6h18" stroke="#c8102e" stroke-width="2.4"/></svg>EN
+        </button>
+      </div>
+      <button class="refresh" id="refresh" type="button"></button>
+    </div>
+  </header>
+
+  <section aria-label="Explicações">
+    <div class="tabs" role="tablist" id="tablist"></div>
+    <div id="tabpanels"></div>
+  </section>
+
+  <section class="hero" id="hero" aria-live="polite"></section>
+
+  <section id="network"></section>
+
+  <section id="history"></section>
+
+  <section id="calculator"></section>
+
+  <footer id="methodology"></footer>
+</main>
+
+<script>
+"use strict";
+const API = "https://mempool.space/api";
+const HISTORY_SINCE = Date.UTC(2022, 4, 16) / 1000; // 2022-05-16, criação do repositório original do Bitaxe
+const POOLS = [
+  { slug: "solock", name: "Solo CK", kind: "solo" },
+  { slug: "publicpool", name: "Public Pool", kind: "solo" },
+  { slug: "braiinssolo", name: "Braiins Solo", kind: "solo" },
+  { slug: "futurebitapollosolo", name: "FutureBit Apollo Solo", kind: "solo" },
+  { slug: "unknown", name: "Unknown", kind: "unknown" }
+];
+const CACHE_KEY = "solobloco-cache-v1";
+const POOL_KEY = "solobloco-publicpool-v1";
+const PUBLIC_POOL_API = "https://public-pool.io:40557/api/info";
+const LANG_KEY = "solobloco-lang";
+const STALE_MS = 2 * 60 * 1000;
+
+const STRINGS = {
+  pt: {
+    coinAlt: "Moeda Bitcoin dourada",
+    refresh: "Atualizar", updating: "A atualizar…",
+    updatedAt: t => "Atualizado às " + t,
+    lastUpdate: t => "Última atualização às " + t,
+    updateFailed: "Não foi possível atualizar; a mostrar os dados mais recentes.",
+    loading: "A carregar blocos da mempool.space…",
+    noData: "Sem dados da rede de momento.",
+    noDataHint: "A mempool.space não respondeu. Tente novamente dentro de alguns instantes.",
+    retry: "Tentar novamente",
+    tabs: ["O que é o Bitcoin?", "O que é a Mineração?", "E os Mini Miners?", "Mini miners ligados"],
+    about: [
+      ["O Bitcoin é uma forma de dinheiro digital que funciona sem banco nem empresa intermediária. As transações são registadas numa cadeia pública de blocos, a blockchain, à qual se acrescenta um bloco novo aproximadamente de dez em dez minutos. Nenhuma entidade isolada controla a rede: qualquer pessoa pode verificar as regras com o seu próprio nó. A emissão total está limitada a 21 milhões de bitcoin. Quem detém as próprias chaves controla os próprios fundos, sem depender de terceiros — é essa a base da soberania que esta página acompanha."],
+      ["A mineração é o processo que acrescenta blocos à cadeia e protege a rede. Os miners competem para encontrar, por tentativa e erro, um valor que satisfaça a dificuldade exigida — o mecanismo conhecido como proof-of-work. Quem encontra um bloco válido recebe a recompensa fixa do bloco e as taxas das transações incluídas. A dificuldade é ajustada periodicamente para manter o ritmo médio de um bloco aproximadamente de dez em dez minutos. É este custo computacional que torna impraticável reescrever o histórico ou censurar transações."],
+      ["Os mini miners são dispositivos de baixo consumo, como o Bitaxe, concebidos para funcionar em casa. Em modo solo, o miner concorre sozinho: a probabilidade de encontrar um bloco é reduzida, como mostra a calculadora abaixo, mas quem o encontra recebe a recompensa integral, atualmente superior a 3 bitcoin, sem intermediários. A parte fixa dessa recompensa diminui para metade em cada halving, aproximadamente de quatro em quatro anos. Em alternativa, uma pool convencional distribui pagamentos pequenos e regulares.",
+       "O valor dos mini miners não está no lucro esperado. Está na descentralização: cada miner doméstico acrescenta diversidade geográfica e de equipamento à rede, e cada bloco encontrado em modo solo demonstra que a mineração não está reservada a grandes instalações."]
+    ],
+    poolIntro: "Dispositivos ligados à Public Pool no momento da leitura, por equipamento reportado.",
+    poolDevices: "Dispositivos ligados",
+    poolHashrate: "Hashrate combinado",
+    poolBitaxeDetail: (n, avg) => "inclui " + n + " em Stratum V2 · média de " + avg + " TH/s por dispositivo",
+    poolNerdqaxeDetail: n => "inclui " + n + " em Stratum V2",
+    poolReading: t => "Leitura efetuada às " + t + ".",
+    poolLastReading: t => "Última leitura disponível, efetuada às " + t + ".",
+    poolUnavailable: "A contagem da Public Pool não está disponível neste momento.",
+    poolLoading: "A obter a contagem da Public Pool…",
+    poolNote: "Esta contagem refere-se apenas aos dispositivos ligados à Public Pool. Não representa o total mundial de mini miners: dispositivos ligados a outras pools, a pools privadas ou diretamente a um nó próprio não estão incluídos. A identificação do equipamento corresponde ao nome reportado por cada dispositivo.",
+    poolSource: 'Fonte: <a href="https://web.public-pool.io" target="_blank" rel="noopener">Public Pool</a>.',
+    heroLabel: "SoloBloco Radar · Último bloco solo",
+    heroUnknownLabel: "SoloBloco Radar · Último bloco Unknown (desconhecido)",
+    blockWord: "bloco",
+    blocksBefore: n => n + " blocos antes do atual",
+    viewOnMempool: "Ver na mempool.space",
+    newerUnknown: (h, ago) => "Existe um bloco Unknown mais recente (miner ou pool não identificados): bloco " + h + ", " + ago + ".",
+    unknownHeroNote: "Unknown significa que a pool não foi identificada; não constitui confirmação de mineração solo.",
+    networkTitle: "A rede agora",
+    price: v => "Preço: 1 BTC ≈ " + v,
+    priceUpdating: "Preço: a atualizar…",
+    currentBlock: "Bloco atual",
+    fees: "Taxas (sat/vB)", feesDetail: "rápida / económica",
+    mempool: "Mempool", mempoolDetail: v => v + " vMB pendentes",
+    hashrate: "Hashrate",
+    difficulty: "Dificuldade atual",
+    nextAdjustment: "Próximo ajuste de dificuldade",
+    adjustmentLine: (n, date, h) => "Faltam " + n + " blocos · estimado para " + date + ", no bloco " + h + ".",
+    difficultyDown: " Dificuldade em descida: cada hash passa a valer ligeiramente mais.",
+    difficultyUp: " Dificuldade em subida: a probabilidade de encontrar um bloco diminui ligeiramente.",
+    halvingLine: (n, h, date, from, to) => "Próximo halving — Faltam " + n + " blocos (bloco " + h + "), com data estimada de " + date + ", assumindo cerca de 10 minutos por bloco. A recompensa fixa diminui de " + from + " para " + to + " BTC.",
+    historyTitle: "Blocos no radar",
+    scopeLine: (total, solo, unknown) => "Histórico desde 16 de maio de 2022 (criação do <a href=\"https://github.com/skot/bitaxe\" target=\"_blank\" rel=\"noopener\">repositório original do Bitaxe no GitHub</a>) até à data atual: " + total + " blocos no total — " + solo + " solo · " + unknown + " Unknown.",
+    scopeLoading: date => "A alargar o histórico até " + date + " (criação do repositório original do Bitaxe no GitHub)…",
+    last30: (s, u) => "Últimos 30 dias: " + s + (s === 1 ? " bloco solo" : " blocos solo") + " · " + u + " Unknown",
+    soloPerYear: "Blocos solo por ano: ",
+    sinceMay: " (desde 16 de maio)",
+    meanInterval: d => "Tempo médio entre blocos solo neste histórico: cerca de " + d + " dias.",
+    unknownExplainer: "<strong>Unknown = desconhecido.</strong> Designa blocos cuja pool a mempool.space não conseguiu identificar. Pode tratar-se de um miner solo privado, de uma pool sem assinatura conhecida ou de hashrate alugado dirigido a uma configuração própria sem assinatura identificável. Se o hashrate alugado for dirigido a uma pool conhecida, o bloco é atribuído a essa pool. Por essa razão, os blocos Unknown são apresentados separadamente dos blocos solo confirmados.",
+    filters: ["Todos", "Solo", "Unknown"],
+    filterLabel: "Filtrar blocos",
+    showMore: n => "Mostrar mais (" + n + " restantes)",
+    emptyList: "Nenhum bloco nesta categoria nos dados atuais.",
+    soloTag: "SOLO", unknownTag: "NÃO IDENTIFICADO",
+    calcTitle: "Calculadora de probabilidades",
+    calcHint: "Introduza o hashrate do seu miner para calcular a probabilidade com os valores atuais da rede.",
+    calcPlaceholder: "Ex.: 1,2",
+    presetLabel: v => "Usar " + v + " TH/s",
+    expectedTime: "Tempo médio esperado",
+    probDay: "Probabilidade por dia",
+    probYear: "Probabilidade por ano",
+    years: n => n + " anos", days: n => n + " dias",
+    calcNote: "A probabilidade é reduzida, mas há quem consiga encontrar um bloco: é para registar esses momentos que a lista acima existe.",
+    methodologyTitle: "Fontes e metodologia",
+    methodology: "Os dados provêm da API pública da mempool.space: blocos, taxas, mempool, hashrate e dificuldade. A página atualiza ao abrir, quando os dados têm mais de dois minutos, e através do botão Atualizar; os valores mais recentes ficam guardados neste navegador para apresentação imediata. O preço é apresentado apenas em euros, a partir da mempool.space e, quando esta não responde, de uma fonte pública alternativa. Consideram-se blocos solo os atribuídos às pools Solo CK, Public Pool, Braiins Solo e FutureBit Apollo Solo, nas quais quem encontra o bloco recebe a recompensa integral. Unknown não é confirmação de mineração solo. O histórico recua a 16 de maio de 2022, data de criação do repositório original do Bitaxe. A data do halving é uma estimativa, assumindo cerca de 10 minutos por bloco. A contagem de mini miners ligados provém do ponto de acesso público da Public Pool e refere-se apenas a essa pool. Esta página não pede contas nem chaves: é apenas leitura de dados públicos da rede.",
+    methodology2: "Solo designa blocos de pools em que quem encontra o bloco recebe a recompensa integral. Unknown significa “desconhecido”: a pool não foi identificada, pelo que o bloco pode ter origem num miner solo privado, numa pool sem assinatura conhecida ou em hashrate alugado. Não constitui, por isso, confirmação de mineração solo.",
+    sourceLine: "Fonte: <a href=\"https://mempool.space\" target=\"_blank\" rel=\"noopener\">mempool.space</a>. Apenas leitura de dados públicos da rede."
+  },
+  en: {
+    coinAlt: "Golden Bitcoin coin",
+    refresh: "Refresh", updating: "Updating…",
+    updatedAt: t => "Updated at " + t,
+    lastUpdate: t => "Last updated at " + t,
+    updateFailed: "Update failed; showing the most recent data.",
+    loading: "Loading blocks from mempool.space…",
+    noData: "No network data at the moment.",
+    noDataHint: "mempool.space did not respond. Please try again in a few moments.",
+    retry: "Try again",
+    tabs: ["What is Bitcoin?", "What is Mining?", "And Mini Miners?", "Connected mini miners"],
+    about: [
+      ["Bitcoin is a form of digital money that operates without a bank or an intermediary company. Transactions are recorded in a public chain of blocks, the blockchain, to which a new block is added approximately every ten minutes. No single entity controls the network: anyone can verify the rules with their own node. Total issuance is limited to 21 million bitcoin. Whoever holds their own keys controls their own funds, without depending on third parties — that is the basis of the sovereignty this page follows."],
+      ["Mining is the process that adds blocks to the chain and protects the network. Miners compete to find, by trial and error, a value that meets the required difficulty — the mechanism known as proof-of-work. Whoever finds a valid block receives the fixed block reward and the fees of the included transactions. Difficulty is adjusted periodically to maintain an average pace of one block approximately every ten minutes. It is this computational cost that makes it impractical to rewrite history or censor transactions."],
+      ["Mini miners are low-power devices, such as the Bitaxe, designed to run at home. In solo mode, the miner competes alone: the probability of finding a block is low, as the calculator below shows, but whoever finds one receives the full reward, currently more than 3 bitcoin, without intermediaries. The fixed part of that reward is halved at each halving, approximately every four years. Alternatively, a conventional pool distributes small, regular payments.",
+       "The value of mini miners does not lie in expected profit. It lies in decentralisation: each home miner adds geographic and equipment diversity to the network, and each block found in solo mode demonstrates that mining is not reserved for large installations."]
+    ],
+    poolIntro: "Devices connected to Public Pool at the time of reading, by reported equipment.",
+    poolDevices: "Connected devices",
+    poolHashrate: "Combined hashrate",
+    poolBitaxeDetail: (n, avg) => "including " + n + " on Stratum V2 · average of " + avg + " TH/s per device",
+    poolNerdqaxeDetail: n => "including " + n + " on Stratum V2",
+    poolReading: t => "Reading taken at " + t + ".",
+    poolLastReading: t => "Most recent available reading, taken at " + t + ".",
+    poolUnavailable: "The Public Pool count is not available at the moment.",
+    poolLoading: "Retrieving the Public Pool count…",
+    poolNote: "This count refers only to devices connected to Public Pool. It does not represent the worldwide total of mini miners: devices connected to other pools, to private pools or directly to their own node are not included. Equipment identification corresponds to the name reported by each device.",
+    poolSource: 'Source: <a href="https://web.public-pool.io" target="_blank" rel="noopener">Public Pool</a>.',
+    heroLabel: "SoloBloco Radar · Latest solo block",
+    heroUnknownLabel: "SoloBloco Radar · Latest Unknown block (unidentified)",
+    blockWord: "block",
+    blocksBefore: n => n + " blocks before the current one",
+    viewOnMempool: "View on mempool.space",
+    newerUnknown: (h, ago) => "There is a more recent Unknown block (unidentified miner or pool): block " + h + ", " + ago + ".",
+    unknownHeroNote: "Unknown means the pool was not identified; it is not confirmation of solo mining.",
+    networkTitle: "The network now",
+    price: v => "Price: 1 BTC ≈ " + v,
+    priceUpdating: "Price: updating…",
+    currentBlock: "Current block",
+    fees: "Fees (sat/vB)", feesDetail: "fast / economy",
+    mempool: "Mempool", mempoolDetail: v => v + " vMB pending",
+    hashrate: "Hashrate",
+    difficulty: "Current difficulty",
+    nextAdjustment: "Next difficulty adjustment",
+    adjustmentLine: (n, date, h) => n + " blocks remaining · estimated for " + date + ", at block " + h + ".",
+    difficultyDown: " Difficulty is falling: each hash becomes worth slightly more.",
+    difficultyUp: " Difficulty is rising: the probability of finding a block decreases slightly.",
+    halvingLine: (n, h, date, from, to) => "Next halving — " + n + " blocks remaining (block " + h + "), with an estimated date of " + date + ", assuming approximately 10 minutes per block. The fixed reward decreases from " + from + " to " + to + " BTC.",
+    historyTitle: "Blocks on the radar",
+    scopeLine: (total, solo, unknown) => "History from 16 May 2022 (creation of the <a href=\"https://github.com/skot/bitaxe\" target=\"_blank\" rel=\"noopener\">original Bitaxe repository on GitHub</a>) to the present date: " + total + " blocks in total — " + solo + " solo · " + unknown + " Unknown.",
+    scopeLoading: date => "Extending the history back to " + date + " (creation of the original Bitaxe repository on GitHub)…",
+    last30: (s, u) => "Last 30 days: " + s + (s === 1 ? " solo block" : " solo blocks") + " · " + u + " Unknown",
+    soloPerYear: "Solo blocks per year: ",
+    sinceMay: " (from 16 May)",
+    meanInterval: d => "Average time between solo blocks in this history: approximately " + d + " days.",
+    unknownExplainer: "<strong>Unknown = unidentified.</strong> It designates blocks whose pool mempool.space could not identify. It may be a private solo miner, a pool without a known signature, or rented hashrate directed at a private setup without an identifiable signature. If rented hashrate is directed at a known pool, the block is attributed to that pool. For that reason, Unknown blocks are shown separately from confirmed solo blocks.",
+    filters: ["All", "Solo", "Unknown"],
+    filterLabel: "Filter blocks",
+    showMore: n => "Show more (" + n + " remaining)",
+    emptyList: "No blocks in this category in the current data.",
+    soloTag: "SOLO", unknownTag: "UNIDENTIFIED",
+    calcTitle: "Probability calculator",
+    calcHint: "Enter your miner hashrate to calculate the probability with current network values.",
+    calcPlaceholder: "E.g. 1.2",
+    presetLabel: v => "Use " + v + " TH/s",
+    expectedTime: "Expected average time",
+    probDay: "Probability per day",
+    probYear: "Probability per year",
+    years: n => n + " years", days: n => n + " days",
+    calcNote: "The probability is low, but some miners do find a block: the list above exists to record those moments.",
+    methodologyTitle: "Sources and methodology",
+    methodology: "Data comes from the public mempool.space API: blocks, fees, mempool, hashrate and difficulty. The page refreshes on opening, when data is more than two minutes old, and through the Refresh button; the most recent values are stored in this browser for immediate display. The price is shown in euros only, from mempool.space and, when it does not respond, from an alternative public source. Solo blocks are those attributed to the Solo CK, Public Pool, Braiins Solo and FutureBit Apollo Solo pools, in which whoever finds the block receives the full reward. Unknown is not confirmation of solo mining. The history goes back to 16 May 2022, the creation date of the original Bitaxe repository. The halving date is an estimate, assuming approximately 10 minutes per block. The connected mini miner count comes from the public Public Pool endpoint and refers to that pool only. This page asks for no accounts and no keys: it only reads public network data.",
+    methodology2: "Solo designates blocks from pools in which whoever finds the block receives the full reward. Unknown means “unidentified”: the pool was not identified, so the block may originate from a private solo miner, a pool without a known signature, or rented hashrate. It is therefore not confirmation of solo mining.",
+    sourceLine: "Source: <a href=\"https://mempool.space\" target=\"_blank\" rel=\"noopener\">mempool.space</a>. Public network data only, read-only."
+  }
+};
+
+let lang = localStorage.getItem(LANG_KEY) === "en" ? "en" : "pt";
+let state = loadCache(); // {savedAt, network, blocks, historyComplete}
+let refreshing = false;
+let refreshFailed = false;
+let filter = "all";
+let visibleCount = 15;
+let openTab = -1;
+let calcValue = "";
+let poolState = loadPoolCache(); // {savedAt,total,hashrate,bitaxe,bitaxeSv2,bitaxeHashrate,nerdqaxe,nerdqaxeSv2,nerdminer}
+let poolRefreshing = false;
+let poolFailed = false;
+
+const $ = id => document.getElementById(id);
+const t = () => STRINGS[lang];
+const locale = () => lang === "pt" ? "pt-PT" : "en-GB";
+const fmtInt = n => new Intl.NumberFormat(locale()).format(Math.round(n));
+const fmtNum = (n, d) => new Intl.NumberFormat(locale(), { minimumFractionDigits: d, maximumFractionDigits: d }).format(n);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function loadCache() {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (raw) { const p = JSON.parse(raw); if (p && Array.isArray(p.blocks)) return p; }
+  } catch (e) { /* cache indisponível */ }
+  return { savedAt: 0, network: null, blocks: [], historyComplete: false };
+}
+function saveCache() {
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify(state)); } catch (e) { /* sem persistência */ }
+}
+
+function loadPoolCache() {
+  try {
+    const raw = localStorage.getItem(POOL_KEY);
+    if (raw) { const p = JSON.parse(raw); if (p && typeof p.total === "number") return p; }
+  } catch (e) { /* cache indisponível */ }
+  return null;
+}
+function savePoolCache() {
+  try { localStorage.setItem(POOL_KEY, JSON.stringify(poolState)); } catch (e) { /* sem persistência */ }
+}
+
+async function fetchJSON(url, timeoutMs) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs || 12000);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return await res.json();
+  } finally { clearTimeout(timer); }
+}
+async function fetchText(url, timeoutMs) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs || 12000);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return await res.text();
+  } finally { clearTimeout(timer); }
+}
+const optional = p => p.catch(() => null);
+
+async function fetchPriceEur() {
+  const primary = await optional(fetchJSON(API + "/v1/prices"));
+  if (primary && typeof primary.EUR === "number") return primary.EUR;
+  // Fonte pública alternativa, sem nome na página (ver metodologia).
+  const alt = await optional(fetchJSON("https://api.kraken.com/0/public/Ticker?pair=XBTEUR"));
+  try {
+    const v = parseFloat(alt.result.XXBTZEUR.c[0]);
+    if (isFinite(v) && v > 0) return v;
+  } catch (e) { /* sem preço */ }
+  return null;
+}
+
+async function fetchPoolHistory(pool, knownHeights) {
+  const found = [];
+  let before = null;
+  for (let page = 0; page < 12; page++) {
+    const url = API + "/v1/mining/pool/" + pool.slug + "/blocks" + (before ? "/" + before : "");
+    let rows = null;
+    for (let attempt = 0; attempt < 3 && !Array.isArray(rows); attempt++) {
+      if (attempt > 0) await new Promise(r => setTimeout(r, attempt * 1500));
+      rows = await optional(fetchJSON(url));
+    }
+    if (!Array.isArray(rows)) break;
+    if (rows.length === 0) return { blocks: found, complete: true };
+    let crossed = false, overlap = false;
+    for (const r of rows) {
+      if (r.timestamp < HISTORY_SINCE) { crossed = true; continue; }
+      if (knownHeights.has(r.height)) overlap = true;
+      found.push({
+        height: r.height, id: r.id, timestamp: r.timestamp,
+        rewardSats: (r.extras && r.extras.reward) || 0,
+        poolName: pool.name, kind: pool.kind
+      });
+    }
+    before = Math.min.apply(null, rows.map(r => r.height));
+    if (crossed) return { blocks: found, complete: true };
+    if (state.historyComplete && overlap) return { blocks: found, complete: true };
+    if (rows.length < 10) return { blocks: found, complete: true };
+  }
+  return { blocks: found, complete: false };
+}
+
+async function refreshPool() {
+  if (poolRefreshing) return;
+  poolRefreshing = true;
+  try {
+    const info = await fetchJSON(PUBLIC_POOL_API, 12000);
+    if (!info || !Array.isArray(info.userAgents)) throw new Error("resposta inesperada");
+    const byName = new Map();
+    let total = 0, hashrate = 0;
+    for (const row of info.userAgents) {
+      const name = String(row.userAgent || "").toLowerCase();
+      const count = parseInt(row.count, 10) || 0;
+      const hr = parseFloat(row.totalHashRate) || 0;
+      const prev = byName.get(name) || { count: 0, hashrate: 0 };
+      byName.set(name, { count: prev.count + count, hashrate: prev.hashrate + hr });
+      total += count; hashrate += hr;
+    }
+    if (total <= 0) throw new Error("contagem vazia");
+    const get = n => byName.get(n) || { count: 0, hashrate: 0 };
+    const bitaxe = get("bitaxe"), bitaxeSv2 = get("bitaxe/sv2");
+    const nerdqaxe = get("nerdqaxe++"), nerdqaxeSv2 = get("nerdqaxe++/sv2");
+    poolState = {
+      savedAt: Date.now(), total: total, hashrate: hashrate,
+      bitaxe: bitaxe.count + bitaxeSv2.count, bitaxeSv2: bitaxeSv2.count,
+      bitaxeHashrate: bitaxe.hashrate + bitaxeSv2.hashrate,
+      nerdqaxe: nerdqaxe.count + nerdqaxeSv2.count, nerdqaxeSv2: nerdqaxeSv2.count,
+      nerdminer: get("nerdminer").count
+    };
+    poolFailed = false;
+    savePoolCache();
+  } catch (e) {
+    poolFailed = true; // mantém a última leitura, se existir
+  } finally {
+    poolRefreshing = false;
+    if (openTab === 3) renderTabs();
+  }
+}
+
+async function refresh() {
+  if (refreshing) return;
+  refreshing = true; refreshFailed = false; render();
+  refreshPool(); // em paralelo, sem bloquear o restante
+  const prev = state.network || {};
+  try {
+    const known = new Set(state.blocks.map(b => b.height));
+    const [tipTxt, fees, adj, mempool, hr, price] = await Promise.all([
+      optional(fetchText(API + "/blocks/tip/height")),
+      optional(fetchJSON(API + "/v1/fees/recommended")),
+      optional(fetchJSON(API + "/v1/difficulty-adjustment")),
+      optional(fetchJSON(API + "/mempool")),
+      optional(fetchJSON(API + "/v1/mining/hashrate/3d")),
+      optional(fetchPriceEur())
+    ]);
+    const poolResults = [];
+    for (const p of POOLS) poolResults.push(await optional(fetchPoolHistory(p, known)));
+    const byHeight = new Map(state.blocks.map(b => [b.height, b]));
+    let allComplete = true, anyFreshBlocks = false;
+    for (const r of poolResults) {
+      if (!r) { allComplete = false; continue; }
+      if (!r.complete) allComplete = false;
+      for (const b of r.blocks) { byHeight.set(b.height, b); anyFreshBlocks = true; }
+    }
+    const blocks = Array.from(byHeight.values())
+      .filter(b => b.timestamp >= HISTORY_SINCE)
+      .sort((a, b) => b.height - a.height)
+      .slice(0, 2000);
+    const tip = tipTxt ? parseInt(tipTxt, 10) : prev.tip;
+    if (!tip && blocks.length === 0) throw new Error("sem dados");
+    state = {
+      savedAt: Date.now(),
+      historyComplete: state.historyComplete || allComplete,
+      blocks: blocks.length ? blocks : state.blocks,
+      network: {
+        tip: tip || prev.tip || null,
+        fastestFee: fees ? fees.fastestFee : prev.fastestFee,
+        economyFee: fees ? fees.economyFee : prev.economyFee,
+        mempoolCount: mempool ? mempool.count : prev.mempoolCount,
+        mempoolVsize: mempool ? mempool.vsize : prev.mempoolVsize,
+        hashrate: hr ? hr.currentHashrate : prev.hashrate,
+        difficulty: hr ? hr.currentDifficulty : prev.difficulty,
+        adjustment: adj ? {
+          progressPercent: adj.progressPercent,
+          difficultyChange: adj.difficultyChange,
+          estimatedRetargetDate: adj.estimatedRetargetDate,
+          remainingBlocks: adj.remainingBlocks,
+          nextRetargetHeight: adj.nextRetargetHeight
+        } : prev.adjustment,
+        priceEur: (typeof price === "number") ? price : (prev.priceEur || null)
+      }
+    };
+    if (!anyFreshBlocks && !tipTxt && !fees) refreshFailed = true;
+    saveCache();
+  } catch (e) {
+    refreshFailed = true;
+  } finally {
+    refreshing = false; render();
+  }
+}
+
+function agoText(ts) {
+  const sec = Math.max(0, Date.now() / 1000 - ts);
+  const pt = lang === "pt";
+  if (sec < 90) return pt ? "há instantes" : "moments ago";
+  if (sec < 3600) { const m = Math.round(sec / 60); return pt ? "há " + m + " min" : m + " min ago"; }
+  if (sec < 48 * 3600) { const h = Math.round(sec / 3600); return pt ? (h === 1 ? "há 1 hora" : "há " + h + " horas") : (h === 1 ? "1 hour ago" : h + " hours ago"); }
+  const days = sec / 86400;
+  if (days < 60) { const d = Math.round(days); return pt ? (d === 1 ? "há 1 dia" : "há " + d + " dias") : (d === 1 ? "1 day ago" : d + " days ago"); }
+  if (days < 730) { const m = Math.round(days / 30); return pt ? (m === 1 ? "há 1 mês" : "há " + m + " meses") : (m === 1 ? "1 month ago" : m + " months ago"); }
+  const y = Math.round(days / 365);
+  return pt ? (y === 1 ? "há 1 ano" : "há " + y + " anos") : (y === 1 ? "1 year ago" : y + " years ago");
+}
+function dateTime(ts) {
+  return new Intl.DateTimeFormat(locale(), { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(ts * 1000));
+}
+function longDate(ms) {
+  return new Intl.DateTimeFormat(locale(), { day: "numeric", month: "long", year: "numeric" }).format(new Date(ms));
+}
+function shortDay(ms) {
+  return new Intl.DateTimeFormat(locale(), { day: "numeric", month: "long" }).format(new Date(ms));
+}
+
+function renderTabs() {
+  const s = t();
+  $("tablist").innerHTML = s.tabs.map((label, i) =>
+    '<button type="button" role="tab" id="tab-' + i + '" aria-selected="' + (openTab === i) +
+    '" aria-controls="panel-' + i + '" tabindex="' + (openTab === i || (openTab < 0 && i === 0) ? 0 : -1) + '">' + esc(label) + "</button>"
+  ).join("");
+  $("tabpanels").innerHTML = openTab < 0 ? "" :
+    '<div class="tabpanel" role="tabpanel" id="panel-' + openTab + '" aria-labelledby="tab-' + openTab + '">' +
+    (openTab === 3 ? poolPanelHtml() : s.about[openTab].map(p => "<p>" + esc(p) + "</p>").join("")) + "</div>";
+  Array.from($("tablist").children).forEach((btn, i) => {
+    btn.addEventListener("click", () => { openTab = openTab === i ? -1 : i; renderTabs(); });
+    btn.addEventListener("keydown", ev => {
+      let next = null;
+      if (ev.key === "ArrowRight") next = (i + 1) % s.tabs.length;
+      if (ev.key === "ArrowLeft") next = (i + s.tabs.length - 1) % s.tabs.length;
+      if (ev.key === "Home") next = 0;
+      if (ev.key === "End") next = s.tabs.length - 1;
+      if (next !== null) { ev.preventDefault(); openTab = next; renderTabs(); $("tab-" + next).focus(); }
+    });
+  });
+}
+
+function poolPanelHtml() {
+  const s = t();
+  if (!poolState) {
+    return "<p class=\"small\">" + esc(poolRefreshing ? s.poolLoading : s.poolUnavailable) + "</p>" +
+      '<p class="small dim">' + esc(s.poolNote) + "</p>" +
+      '<p class="small dim">' + s.poolSource + "</p>";
+  }
+  const timeStr = new Intl.DateTimeFormat(locale(), { hour: "2-digit", minute: "2-digit" }).format(new Date(poolState.savedAt));
+  const avg = poolState.bitaxe > 0 ? poolState.bitaxeHashrate / poolState.bitaxe / 1e12 : 0;
+  return '<p class="small">' + esc(s.poolIntro) + "</p>" +
+    '<div class="grid">' +
+    stat(s.poolDevices, fmtInt(poolState.total), "") +
+    stat(s.poolHashrate, fmtNum(poolState.hashrate / 1e15, 1) + " PH/s", "") +
+    stat("Bitaxe", fmtInt(poolState.bitaxe), s.poolBitaxeDetail(fmtInt(poolState.bitaxeSv2), fmtNum(avg, 2))) +
+    stat("NerdQAxe++", fmtInt(poolState.nerdqaxe), s.poolNerdqaxeDetail(fmtInt(poolState.nerdqaxeSv2))) +
+    stat("NerdMiner", fmtInt(poolState.nerdminer), "") +
+    "</div>" +
+    '<p class="small dim">' + esc(poolFailed ? s.poolLastReading(timeStr) : s.poolReading(timeStr)) + "</p>" +
+    '<p class="small dim">' + esc(s.poolNote) + "</p>" +
+    '<p class="small dim">' + s.poolSource + "</p>";
+}
+
+function render() {
+  const s = t();
+  document.documentElement.lang = lang === "pt" ? "pt-PT" : "en";
+  $("coin").alt = s.coinAlt;
+  $("lang-pt").setAttribute("aria-pressed", lang === "pt");
+  $("lang-en").setAttribute("aria-pressed", lang === "en");
+  const rb = $("refresh");
+  rb.textContent = refreshing ? s.updating : s.refresh;
+  rb.disabled = refreshing;
+
+  const timeStr = state.savedAt ? new Intl.DateTimeFormat(locale(), { hour: "2-digit", minute: "2-digit" }).format(new Date(state.savedAt)) : "";
+  $("status").textContent = refreshing ? s.updating
+    : refreshFailed ? s.updateFailed
+    : state.savedAt ? s.updatedAt(timeStr) : "";
+
+  renderTabs();
+
+  const net = state.network;
+  const blocks = state.blocks;
+  if (!net || blocks.length === 0) {
+    $("hero").innerHTML = refreshing || !refreshFailed
+      ? "<p class=\"dim\">" + esc(s.loading) + "</p>"
+      : "<p><strong>" + esc(s.noData) + "</strong></p><p class=\"dim\">" + esc(s.noDataHint) +
+        "</p><button class=\"refresh\" type=\"button\" onclick=\"window.__refresh()\">" + esc(s.retry) + "</button>";
+    $("network").innerHTML = ""; $("history").innerHTML = "";
+    renderCalculator(); renderMethodology();
+    return;
+  }
+
+  // Hero: último solo (ou Unknown, se não houver solo)
+  const lastSolo = blocks.find(b => b.kind === "solo");
+  const lastUnknown = blocks.find(b => b.kind === "unknown");
+  const hero = lastSolo || lastUnknown;
+  if (hero) {
+    let html = '<div class="label">' + esc(lastSolo ? s.heroLabel : s.heroUnknownLabel) + "</div>" +
+      '<div class="ago mono">' + esc(agoText(hero.timestamp)) + "</div>" +
+      '<div class="line">' + esc(hero.poolName) + " · " + esc(s.blockWord) + " " + fmtInt(hero.height) +
+      " · " + fmtNum(hero.rewardSats / 1e8, 4) + " BTC</div>" +
+      '<div class="small dim">' + esc(dateTime(hero.timestamp)) +
+      (net.tip ? " · " + esc(s.blocksBefore(fmtInt(net.tip - hero.height))) : "") +
+      ' · <a href="https://mempool.space/block/' + esc(hero.id) + '" target="_blank" rel="noopener">' + esc(s.viewOnMempool) + "</a></div>";
+    if (lastSolo && lastUnknown && lastUnknown.height > lastSolo.height) {
+      html += '<p class="small dim">' + esc(s.newerUnknown(fmtInt(lastUnknown.height), agoText(lastUnknown.timestamp))) + "</p>";
+    }
+    if (!lastSolo) html += '<p class="small dim">' + esc(s.unknownHeroNote) + "</p>";
+    $("hero").innerHTML = html;
+  } else $("hero").innerHTML = "";
+
+  // Rede agora
+  const adj = net.adjustment;
+  let adjHtml = "";
+  if (adj && typeof adj.difficultyChange === "number") {
+    const pct = adj.difficultyChange;
+    const color = pct < 0 ? "var(--bad)" : pct > 0 ? "var(--good)" : "var(--dim)";
+    const sign = pct > 0 ? "+" : "";
+    adjHtml = '<div class="adjust"><span class="small dim">' + esc(s.nextAdjustment) + '</span>' +
+      '<span class="pct mono" style="color:' + color + '">' + sign + fmtNum(pct, 2) + "%</span></div>" +
+      '<div class="progress" role="progressbar" aria-valuenow="' + Math.round(adj.progressPercent || 0) +
+      '" aria-valuemin="0" aria-valuemax="100"><div style="width:' + Math.min(100, Math.max(0, adj.progressPercent || 0)) + '%"></div></div>' +
+      '<div class="small dim">' + esc(s.adjustmentLine(fmtInt(adj.remainingBlocks), shortDay(adj.estimatedRetargetDate), fmtInt(adj.nextRetargetHeight))) +
+      esc(pct < 0 ? s.difficultyDown : pct > 0 ? s.difficultyUp : "") + "</div>";
+  }
+  let halvingHtml = "";
+  if (net.tip) {
+    const era = Math.floor(net.tip / 210000);
+    const next = (era + 1) * 210000;
+    const remaining = next - net.tip;
+    const est = Date.now() + remaining * 10 * 60 * 1000;
+    const from = 50 / Math.pow(2, era), to = 50 / Math.pow(2, era + 1);
+    const rewardFmt = v => new Intl.NumberFormat(locale(), { maximumFractionDigits: 8 }).format(v);
+    halvingHtml = '<p class="small dim">' + esc(s.halvingLine(fmtInt(remaining), fmtInt(next), longDate(est),
+      rewardFmt(from), rewardFmt(to))) + "</p>";
+  }
+  $("network").innerHTML =
+    "<h2>" + esc(s.networkTitle) + "</h2>" +
+    '<p class="xs dim" style="margin:.1rem 0 .6rem">' + esc(net.priceEur
+      ? s.price(new Intl.NumberFormat(locale(), { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(net.priceEur))
+      : s.priceUpdating) + "</p>" +
+    '<div class="card"><div class="grid">' +
+    stat(s.currentBlock, net.tip ? fmtInt(net.tip) : "—", "") +
+    stat(s.fees, (net.fastestFee != null ? fmtInt(net.fastestFee) : "—") + " / " + (net.economyFee != null ? fmtInt(net.economyFee) : "—"), s.feesDetail) +
+    stat(s.mempool, net.mempoolCount != null ? fmtInt(net.mempoolCount) + " tx" : "—",
+      net.mempoolVsize != null ? s.mempoolDetail(fmtNum(net.mempoolVsize / 1e6, 1)) : "") +
+    stat(s.hashrate, net.hashrate ? fmtInt(net.hashrate / 1e18) + " EH/s" : "—", "") +
+    '<div class="stat wide"><div class="k">' + esc(s.difficulty) + '</div><div class="v mono">' +
+      (net.difficulty ? fmtNum(net.difficulty / 1e12, 2) + " T" : "—") + '</div><div class="d mono">' +
+      (net.difficulty ? fmtInt(net.difficulty) : "") + "</div></div>" +
+    "</div>" + adjHtml + "</div>" + halvingHtml;
+
+  // Histórico
+  const solo = blocks.filter(b => b.kind === "solo");
+  const unknown = blocks.filter(b => b.kind === "unknown");
+  const cutoff30 = Date.now() / 1000 - 30 * 86400;
+  const s30 = solo.filter(b => b.timestamp >= cutoff30).length;
+  const u30 = unknown.filter(b => b.timestamp >= cutoff30).length;
+  const years = {};
+  for (const b of solo) { const y = new Date(b.timestamp * 1000).getUTCFullYear(); years[y] = (years[y] || 0) + 1; }
+  const yearList = [];
+  for (let y = 2022; y <= new Date().getUTCFullYear(); y++) {
+    yearList.push(y + (y === 2022 ? s.sinceMay : "") + ": " + (years[y] || 0));
+  }
+  let meanHtml = "";
+  if (solo.length > 1) {
+    const meanDays = (solo[0].timestamp - solo[solo.length - 1].timestamp) / (solo.length - 1) / 86400;
+    meanHtml = "<div>" + esc(s.meanInterval(fmtNum(meanDays, 1))) + "</div>";
+  }
+  const filtered = filter === "all" ? blocks : blocks.filter(b => b.kind === filter);
+  const shown = filtered.slice(0, visibleCount);
+  $("history").innerHTML =
+    "<h2>" + esc(s.historyTitle) + "</h2>" +
+    "<p class=\"small\">" + (state.historyComplete
+      ? s.scopeLine(fmtInt(blocks.length), fmtInt(solo.length), fmtInt(unknown.length))
+      : esc(s.scopeLoading(longDate(HISTORY_SINCE * 1000)))) + "</p>" +
+    '<div class="small dim"><div>' + esc(s.last30(s30, u30)) + "</div>" +
+    "<div>" + esc(s.soloPerYear + yearList.join(" · ")) + "</div>" + meanHtml + "</div>" +
+    "<p class=\"small\">" + s.unknownExplainer + "</p>" +
+    '<div class="filters" role="group" aria-label="' + esc(s.filterLabel) + '">' +
+    ["all", "solo", "unknown"].map((f, i) =>
+      '<button type="button" data-filter="' + f + '" aria-pressed="' + (filter === f) + '">' + esc(s.filters[i]) + "</button>").join("") +
+    "</div>" +
+    (shown.length === 0
+      ? '<p class="dim">' + esc(s.emptyList) + "</p>"
+      : '<ul class="blocks">' + shown.map(b =>
+          '<li><a href="https://mempool.space/block/' + esc(b.id) + '" target="_blank" rel="noopener" aria-label="' +
+          esc(s.blockWord + " " + b.height + ", " + b.poolName + ", " + fmtNum(b.rewardSats / 1e8, 4) + " BTC") + '">' +
+          '<span class="badge ' + b.kind + '" aria-hidden="true">' + (b.kind === "solo" ? "₿" : "?") + "</span>" +
+          '<span class="block-main"><span class="mono" style="font-weight:600">' + fmtInt(b.height) + "</span> " +
+          esc(b.poolName) + '<span class="tag ' + b.kind + '">' + esc(b.kind === "solo" ? s.soloTag : s.unknownTag) + "</span>" +
+          '<br><span class="small dim">' + esc(agoText(b.timestamp)) + " · " + esc(dateTime(b.timestamp)) + "</span></span>" +
+          '<span class="reward mono">' + fmtNum(b.rewardSats / 1e8, 4) + " BTC</span></a></li>"
+        ).join("") + "</ul>") +
+    (filtered.length > visibleCount
+      ? '<button class="more" type="button" id="show-more">' + esc(s.showMore(fmtInt(filtered.length - visibleCount))) + "</button>"
+      : "");
+  Array.from(document.querySelectorAll("[data-filter]")).forEach(btn =>
+    btn.addEventListener("click", () => { filter = btn.dataset.filter; visibleCount = 15; render(); }));
+  const more = $("show-more");
+  if (more) more.addEventListener("click", () => { visibleCount += 50; render(); });
+
+  renderCalculator();
+  renderMethodology();
+}
+function stat(k, v, d) {
+  return '<div class="stat"><div class="k">' + esc(k) + '</div><div class="v mono">' + esc(v) +
+    '</div><div class="d">' + esc(d || "") + "</div></div>";
+}
+
+function renderCalculator() {
+  const s = t();
+  const presets = [0.5, 1, 2, 10];
+  const presetLabel = v => lang === "pt" ? String(v).replace(".", ",") : String(v);
+  let out = '<p class="small dim">' + esc(s.calcNote) + "</p>";
+  const h = parseFloat(String(calcValue).replace(",", "."));
+  const diff = state.network && state.network.difficulty;
+  if (isFinite(h) && h > 0 && diff) {
+    const expectedSec = diff * Math.pow(2, 32) / (h * 1e12);
+    const years = expectedSec / (365.25 * 86400);
+    const prob = sec => 1 - Math.exp(-sec / expectedSec);
+    const pctFmt = p => new Intl.NumberFormat(locale(), { style: "percent", maximumSignificantDigits: 2 }).format(p);
+    out = '<div class="calc-out">' +
+      stat(s.expectedTime, years >= 1 ? s.years(fmtInt(years)) : s.days(fmtInt(expectedSec / 86400)), "") +
+      stat(s.probDay, pctFmt(prob(86400)), "") +
+      stat(s.probYear, pctFmt(prob(365.25 * 86400)), "") + "</div>";
+  }
+  $("calculator").innerHTML =
+    "<h2>" + esc(s.calcTitle) + "</h2>" +
+    '<p class="small dim">' + esc(s.calcHint) + "</p>" +
+    '<div class="calc-input"><input id="calc-input" inputmode="decimal" placeholder="' + esc(s.calcPlaceholder) +
+    '" value="' + esc(calcValue) + '" aria-label="TH/s"><span class="dim">TH/s</span>' +
+    '<span class="presets">' + presets.map(v =>
+      '<button type="button" data-preset="' + v + '" aria-label="' + esc(s.presetLabel(presetLabel(v))) + '">' + presetLabel(v) + "</button>").join("") +
+    "</span></div>" + out;
+  const input = $("calc-input");
+  input.addEventListener("input", () => {
+    calcValue = input.value;
+    const pos = input.selectionStart;
+    renderCalculator();
+    const again = $("calc-input");
+    again.focus();
+    try { again.setSelectionRange(pos, pos); } catch (e) { /* sem seleção */ }
+  });
+  Array.from(document.querySelectorAll("[data-preset]")).forEach(btn =>
+    btn.addEventListener("click", () => { calcValue = presetLabel(parseFloat(btn.dataset.preset)); renderCalculator(); }));
+}
+
+function renderMethodology() {
+  const s = t();
+  $("methodology").innerHTML =
+    "<h2>" + esc(s.methodologyTitle) + "</h2>" +
+    '<p class="small">' + esc(s.methodology) + "</p>" +
+    '<p class="small">' + esc(s.methodology2) + "</p>" +
+    '<p class="small dim">' + s.sourceLine + "</p>";
+}
+
+$("lang-pt").addEventListener("click", () => setLang("pt"));
+$("lang-en").addEventListener("click", () => setLang("en"));
+function setLang(next) {
+  lang = next;
+  localStorage.setItem(LANG_KEY, lang);
+  render();
+}
+$("refresh").addEventListener("click", refresh);
+window.__refresh = refresh;
+
+render();
+if (!poolState || Date.now() - poolState.savedAt > STALE_MS) refreshPool();
+if (!state.savedAt || Date.now() - state.savedAt > STALE_MS || !state.historyComplete ||
+    !(state.network && state.network.priceEur)) {
+  refresh();
+}
+setInterval(() => { if (Date.now() - state.savedAt > STALE_MS) refresh(); }, 60000);
+setInterval(() => { if (!poolState || Date.now() - poolState.savedAt > STALE_MS) refreshPool(); }, 60000);
+setInterval(() => { if (document.activeElement && document.activeElement.id === "calc-input") return; render(); }, 30000);
+</script>
+</body>
+</html>
