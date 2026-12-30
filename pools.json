@@ -1,0 +1,17 @@
+{
+  "updated_at": "2026-12-30T16:05:47Z",
+  "public_pool": {
+    "active_workers": 23822,
+    "hashrate_hs": 5.1934791175975384e+16,
+    "fee_bps": 0,
+    "read_at": "2026-12-30T16:05:47Z",
+    "source": "https://web.public-pool.io/api/v1/pool"
+  },
+  "solo_ck": {
+    "users": 35592,
+    "workers": 55575,
+    "hashrate_hs": 3.06e+17,
+    "read_at": "2026-12-30T16:05:47Z",
+    "source": "https://raw.stats.ckpool.org/pool/pool.status"
+  }
+}
