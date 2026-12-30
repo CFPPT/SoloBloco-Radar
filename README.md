@@ -1,12 +1,14 @@
 # SoloBloco Radar
 
 Página simples, em português de Portugal e inglês, que explica o que é o
-Bitcoin, o que é a Mineração e o que são os mini miners, mostra a rede ao
+Bitcoin, como funciona a Mineração e o que são os mini miners, mostra a rede ao
 vivo e regista os blocos encontrados por miners solo e os blocos Unknown
 desde a criação do Bitaxe (16 de maio de 2022). Inclui ainda uma
-calculadora de probabilidades para mineração solo, uma aba discreta,
-«Mini Miners Ligados», com a contagem ao vivo de mini miners ligados à
-Public Pool, e um «Guia de Mineração» em sete secções, com glossário e
+calculadora de probabilidades para mineração solo (com exemplos a 0,5, 1
+e 5 TH/s à dificuldade atual), uma aba discreta, «Mini Miners Ligados»,
+com os workers ativos na Public Pool e na Solo CK (CKPool) segundo as
+fontes oficiais de cada pool, e um «Guia de Mineração» em seis passos,
+com exemplos de configuração das duas pools, glossário curto e
 referências oficiais, do equipamento e do endereço Bitcoin próprio à
 configuração, manutenção e expectativas realistas. O guia e a página são
 apenas educativos e informativos: não são aconselhamento financeiro nem
@@ -17,9 +19,12 @@ informativa de equipamentos domésticos conhecidos, sem recomendação de
 aquisição.
 
 Apenas leitura de dados públicos: sem contas, sem chaves, sem servidor
-próprio. Os dados provêm das APIs públicas da
-[mempool.space](https://mempool.space) e da
-[Public Pool](https://web.public-pool.io).
+próprio e sem serviços de terceiros. Os dados da rede provêm da API
+pública da [mempool.space](https://mempool.space). Os dados das pools
+provêm das fontes oficiais da [Public Pool](https://web.public-pool.io)
+e da [Solo CK (CKPool)](https://solo.ckpool.org), lidas periodicamente
+pelo automatismo deste repositório (ver abaixo) e guardadas em
+`pools.json`, que a página lê do próprio site.
 
 ---
 
@@ -27,9 +32,11 @@ A simple page, in European Portuguese and English, explaining what Bitcoin
 is, what mining is and what mini miners are, showing the live network and
 recording solo-mined blocks and Unknown blocks since the creation of the
 Bitaxe (16 May 2022). It also includes a probability calculator for solo
-mining, a discreet “Connected Mini Miners” tab with the live count of
-mini miners connected to Public Pool, and a seven-section “Mining Guide”
-with a glossary and official references, from the equipment and one's own
+mining (with examples at 0.5, 1 and 5 TH/s at the current difficulty),
+a discreet “Connected Mini Miners” tab with active workers on Public
+Pool and Solo CK (CKPool) according to each pool's official source, and
+a six-step “Mining Guide” with configuration examples for both pools, a
+short glossary and official references, from the equipment and one's own
 Bitcoin address to configuration, maintenance and realistic expectations.
 The guide and the page are educational and informational only: they are
 not financial advice or a recommendation to invest or to purchase
@@ -38,9 +45,13 @@ mining involves costs and risks and may produce no return at all. The explanatio
 of hashrate and an informational list of well-known home devices, without
 any recommendation to purchase.
 
-Public data only, read-only: no accounts, no keys, no backend of its own.
-Data comes from the public [mempool.space](https://mempool.space) and
-[Public Pool](https://web.public-pool.io) APIs.
+Public data only, read-only: no accounts, no keys, no backend of its own
+and no third-party services. Network data comes from the public
+[mempool.space](https://mempool.space) API. Pool data comes from the
+official [Public Pool](https://web.public-pool.io) and
+[Solo CK (CKPool)](https://solo.ckpool.org) sources, read periodically
+by this repository's automation (see below) and stored in `pools.json`,
+which the page reads from its own site.
 
 ## Como executar localmente / Running locally
 
@@ -76,10 +87,13 @@ python3 -m http.server 8000
 
 - Dados da rede (bloco atual, taxas, mempool, hashrate, dificuldade e
   próximo ajuste) e histórico de blocos: API pública da mempool.space.
-- Contagem de mini miners ligados: ponto de acesso público da Public Pool,
-  com o total de dispositivos e a repartição por equipamento reportado
-  (Bitaxe, NerdQAxe++ e NerdMiner, incluindo ligações Stratum V2). Refere-se
-  apenas à Public Pool e não representa o total mundial: dispositivos
+- Workers ligados: fontes oficiais da Public Pool (workers ativos nos
+  últimos cinco minutos e hashrate combinado) e da Solo CK/CKPool
+  (utilizadores, workers e hashrate médio de uma hora), lidas pelo
+  automatismo deste repositório para `pools.json`, com a hora da leitura
+  indicada na página. As definições diferem entre pools e os números não
+  se somam; a Solo CK inclui miners grandes e hashrate alugado. Refere-se
+  apenas a estas duas pools e não representa o total mundial: dispositivos
   ligados a outras pools, a pools privadas ou diretamente a um nó próprio
   não estão incluídos.
 - Consideram-se blocos solo os atribuídos às pools Solo CK, Public Pool,
@@ -102,19 +116,26 @@ python3 -m http.server 8000
   dinheiro. Minerar envolve custos e riscos e pode não gerar qualquer
   retorno.
 - Os valores mais recentes ficam guardados no navegador (localStorage)
-  para apresentação imediata; a página atualiza em segundo plano ao abrir,
-  quando os dados têm mais de dois minutos, e através do botão Atualizar.
-  Cada pedido tem um limite de tempo, e a falha de uma secção não apaga
-  os restantes dados.
+  para apresentação imediata. Com a página aberta, os dados da rede
+  atualizam automaticamente cerca de 30 em 30 segundos e os das pools
+  são relidos cerca de minuto a minuto; o botão Atualizar força uma
+  leitura imediata. Cada pedido tem um limite de tempo; se uma fonte
+  falhar, mantêm-se os valores mais recentes com a hora da última
+  leitura e tenta-se de novo no ciclo seguinte. O próximo ajuste de
+  dificuldade é sempre recalculado a partir da altura atual, pelo que
+  uma data estimada passada nunca é apresentada como futura.
 
 - Network data (current block, fees, mempool, hashrate, difficulty and
   next adjustment) and block history: public mempool.space API.
-- Connected mini miner count: public Public Pool endpoint, with the total
-  number of devices and the breakdown by reported equipment (Bitaxe,
-  NerdQAxe++ and NerdMiner, including Stratum V2 connections). It refers to
-  Public Pool only and does not represent the worldwide total: devices
-  connected to other pools, to private pools or directly to their own node
-  are not included.
+- Connected workers: official Public Pool source (workers active in the
+  last five minutes and combined hashrate) and Solo CK/CKPool source
+  (users, workers and one-hour average hashrate), read by this
+  repository's automation into `pools.json`, with the reading time shown
+  on the page. Definitions differ between pools and the figures must not
+  be added together; Solo CK includes large miners and rented hashrate.
+  It refers to these two pools only and does not represent the worldwide
+  total: devices connected to other pools, to private pools or directly
+  to their own node are not included.
 - Solo blocks are those attributed to the Solo CK, Public Pool, Braiins
   Solo and FutureBit Apollo Solo pools, in which whoever finds the block
   receives the full reward.
@@ -133,10 +154,39 @@ python3 -m http.server 8000
   to spend money. Mining involves costs and risks and may produce no
   return at all.
 - The most recent values are stored in the browser (localStorage) for
-  immediate display; the page refreshes in the background on opening, when
-  data is more than two minutes old, and through the Refresh button. Each
-  request has a timeout, and the failure of one section does not erase the
-  remaining data.
+  immediate display. While the page is open, network data refreshes
+  automatically about every 30 seconds and pool data is re-read about
+  once a minute; the Refresh button forces an immediate reading. Each
+  request has a timeout; if a source fails, the most recent values are
+  kept with the time of the last reading and retried on the next cycle.
+  The next difficulty adjustment is always recalculated from the current
+  height, so a past estimated date is never shown as a future one.
+
+## Automatismo dos dados das pools / Pool data automation
+
+As fontes oficiais das duas pools não autorizam a leitura direta a partir
+de outros sites, pelo que a página não as lê no navegador. Em vez disso,
+o workflow `.github/workflows/update-pools.yml` (GitHub Actions, gratuito
+neste repositório, sem segredos nem terceiros) lê as duas fontes oficiais,
+valida os valores, mantém a última leitura boa de cada pool se uma falhar
+e atualiza `pools.json` com a hora da leitura. O GitHub só permite
+agendar de 5 em 5 minutos, no mínimo, e a execução pode atrasar alguns
+minutos; a página relê `pools.json` a cada minuto, mostra sempre a hora
+da leitura e avisa se os dados tiverem mais de 15 minutos. Como
+`pools.json` é atualizado pelo automatismo, não é necessário voltar a
+enviá-lo manualmente em atualizações futuras da página.
+
+The two pools' official sources do not allow direct reading from other
+websites, so the page does not read them in the browser. Instead, the
+`.github/workflows/update-pools.yml` workflow (GitHub Actions, free in
+this repository, with no secrets and no third parties) reads both
+official sources, validates the values, keeps each pool's last good
+reading if one fails, and updates `pools.json` with the reading time.
+GitHub only allows scheduling every 5 minutes at most, and runs may be
+delayed by a few minutes; the page re-reads `pools.json` every minute,
+always shows the reading time, and warns if the data is more than
+15 minutes old. As `pools.json` is updated by the automation, there is
+no need to upload it manually again in future page updates.
 
 ## Privacidade / Privacy
 
@@ -151,7 +201,9 @@ browser, the chosen language and the most recent values displayed.
 ## Estrutura / Structure
 
 ```
-index.html                  página completa e autónoma (HTML, CSS, JavaScript e moeda embutida)
+index.html                  página completa (HTML, CSS, JavaScript e moeda embutida)
+pools.json                  dados das pools, atualizados pelo automatismo
+.github/workflows/update-pools.yml   automatismo que atualiza pools.json
 README.md
 LICENSE.txt                 licença MIT
 ```
