@@ -15,13 +15,13 @@
 <style>
 :root{
   --bg:#faf6f0; --surface:#ffffff; --text:#221a12; --dim:#7a6a58; --border:#e7dccb;
-  --accent:#b45f06; --accent-fill:#f7931a; --on-accent:#221a12;
+  --accent:#b45f06; --accent-fill:#f7931a; --on-accent:#221a12; --title-radar:#b45f06;
   --good:#15803d; --bad:#b91c1c;
 }
 @media (prefers-color-scheme: dark){
   :root{
     --bg:#0c0a08; --surface:#161210; --text:#f5efe8; --dim:#a89c8d; --border:#2a221b;
-    --accent:#f7931a; --accent-fill:#f7931a; --on-accent:#1a1206;
+    --accent:#f7931a; --accent-fill:#f7931a; --on-accent:#1a1206; --title-radar:#f7931a;
     --good:#4ade80; --bad:#f87171;
   }
 }
@@ -34,6 +34,7 @@ a{color:var(--accent)}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .dim{color:var(--dim)} .small{font-size:.8rem} .xs{font-size:.75rem}
 h1.site-title{text-align:center;font-size:1.9rem;line-height:1.15;margin:.9rem 0 .2rem;letter-spacing:.01em}
+h1.site-title .radar{color:var(--title-radar)}
 .pool-cards{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin:.8rem 0}
 .pool-card{border:1px solid var(--border);border-radius:.9rem;padding:.8rem .9rem;background:var(--bg)}
 .pool-card h3{margin:.1rem 0 .5rem;font-size:1rem}
@@ -159,7 +160,7 @@ footer{margin-top:2rem;border-top:1px solid var(--border);padding-top:1rem}
       <button class="refresh" id="refresh" type="button"></button>
     </div>
   </header>
-  <h1 class="site-title">SoloBloco Radar</h1>
+  <h1 class="site-title">SoloBloco <span class="radar">Radar</span></h1>
 
   <section aria-label="Explicações">
     <div class="tabs" role="tablist" id="tablist"></div>
