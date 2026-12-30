@@ -1,0 +1,86 @@
+name: Atualizar dados das pools
+
+# Lê as fontes oficiais da Public Pool e da Solo CK (CKPool) e atualiza
+# pools.json neste repositório. A página lê esse ficheiro do próprio site.
+# Nota: o GitHub só permite agendar de 5 em 5 minutos, no mínimo, e a
+# execução pode atrasar alguns minutos. A página mostra sempre a hora da
+# leitura e avisa se os dados tiverem mais de 15 minutos.
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-pools
+  cancel-in-progress: false
+
+jobs:
+  update-pools:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obter o repositório
+        uses: actions/checkout@v4
+
+      - name: Ler as fontes oficiais e atualizar pools.json
+        run: |
+          python3 - <<'PYEOF'
+          import json, urllib.request, datetime, os, sys
+          PP_URL="https://web.public-pool.io/api/v1/pool"
+          CK_URL="https://raw.stats.ckpool.org/pool/pool.status"
+          OUT=os.environ.get("POOLS_OUT","pools.json")
+          def now(): return datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00","Z")
+          def get(url):
+              req=urllib.request.Request(url,headers={"User-Agent":"SoloBloco-Radar/1.0 (+https://cfppt.github.io/SoloBloco-Radar/)"})
+              with urllib.request.urlopen(req,timeout=20) as r: return r.read().decode()
+          def valid_pp(d):
+              w=d.get("active_workers"); h=d.get("hashrate")
+              return isinstance(w,(int,float)) and 1000<=w<=500000 and isinstance(h,(int,float)) and 1e15<=h<=1e18
+          def parse_hr(s):
+              units={"K":1e3,"M":1e6,"G":1e9,"T":1e12,"P":1e15,"E":1e18}
+              s=str(s).strip()
+              if s and s[-1] in units: return float(s[:-1])*units[s[-1]]
+              return float(s)
+          def valid_ck(u,w,h): return 1000<=u<=500000 and 1000<=w<=1000000 and 1e16<=h<=5e18
+          try: old=json.load(open(OUT))
+          except Exception: old={}
+          out={"updated_at":old.get("updated_at"),"public_pool":old.get("public_pool"),"solo_ck":old.get("solo_ck")}
+          changed=False
+          try:
+              d=json.loads(get(PP_URL))
+              if not valid_pp(d): raise ValueError("valores Public Pool fora do intervalo plausível")
+              out["public_pool"]={"active_workers":int(d["active_workers"]),"hashrate_hs":float(d["hashrate"]),"fee_bps":d.get("fee_bps"),"read_at":now(),"source":PP_URL}
+              changed=True; print("Public Pool OK",out["public_pool"]["active_workers"])
+          except Exception as e: print("Public Pool falhou, mantém última leitura:",e)
+          try:
+              lines=[json.loads(x) for x in get(CK_URL).strip().splitlines() if x.strip()]
+              head=next(x for x in lines if "Workers" in x); hr=next(x for x in lines if "hashrate1hr" in x)
+              u,w,h=int(head["Users"]),int(head["Workers"]),parse_hr(hr["hashrate1hr"])
+              if not valid_ck(u,w,h): raise ValueError("valores CKPool fora do intervalo plausível")
+              out["solo_ck"]={"users":u,"workers":w,"hashrate_hs":h,"read_at":now(),"source":CK_URL}
+              changed=True; print("Solo CK OK",u,w)
+          except Exception as e: print("Solo CK falhou, mantém última leitura:",e)
+          if not out["public_pool"] and not out["solo_ck"]:
+              print("Sem leitura válida nem anterior."); sys.exit(1)
+          if changed:
+              out["updated_at"]=now()
+              with open(OUT,"w") as f: json.dump(out,f,indent=2,ensure_ascii=False); f.write("\n")
+              print("pools.json atualizado",out["updated_at"])
+          else:
+              print("Sem leitura nova; pools.json inalterado.")
+          PYEOF
+
+      - name: Guardar apenas se mudou
+        run: |
+          if git diff --quiet -- pools.json; then
+            echo "pools.json sem alterações."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pools.json
+          git commit -m "Atualizar dados das pools"
+          git push
