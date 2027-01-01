@@ -35,6 +35,7 @@ a{color:var(--accent)}
 .dim{color:var(--dim)} .small{font-size:.8rem} .xs{font-size:.75rem}
 h1.site-title{text-align:center;font-size:1.9rem;line-height:1.15;margin:.9rem 0 .2rem;letter-spacing:.01em}
 h1.site-title .radar{color:var(--title-radar)}
+.tagline{text-align:center;color:var(--dim);font-size:.95rem;margin:.15rem auto 0;max-width:36rem}
 .pool-cards{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin:.8rem 0}
 .pool-card{border:1px solid var(--border);border-radius:.9rem;padding:.8rem .9rem;background:var(--bg)}
 .pool-card h3{margin:.1rem 0 .5rem;font-size:1rem}
@@ -161,15 +162,16 @@ footer{margin-top:2rem;border-top:1px solid var(--border);padding-top:1rem}
     </div>
   </header>
   <h1 class="site-title">SoloBloco <span class="radar">Radar</span></h1>
+  <p class="tagline" id="tagline">Acompanha os blocos encontrados por mini miners e o estado da rede Bitcoin, em tempo real.</p>
 
   <section aria-label="Explicações">
     <div class="tabs" role="tablist" id="tablist"></div>
     <div id="tabpanels"></div>
   </section>
 
-  <section class="hero" id="hero" aria-live="polite"></section>
-
   <section id="network"></section>
+
+  <section class="hero" id="hero" aria-live="polite"></section>
 
   <section id="history"></section>
 
@@ -198,6 +200,7 @@ const STALE_MS = 2 * 60 * 1000;
 const STRINGS = {
   pt: {
     coinAlt: "Moeda Bitcoin dourada",
+    tagline: "Acompanha os blocos encontrados por mini miners e o estado da rede Bitcoin, em tempo real.",
     refresh: "Atualizar", updating: "A atualizar…",
     updatedAt: t => "Atualizado: " + t,
     lastUpdate: t => "Última atualização: " + t,
@@ -303,6 +306,7 @@ const STRINGS = {
   },
   en: {
     coinAlt: "Golden Bitcoin coin",
+    tagline: "Follow the blocks found by mini miners and the state of the Bitcoin network, in real time.",
     refresh: "Refresh", updating: "Updating…",
     updatedAt: t => "Updated: " + t,
     lastUpdate: t => "Last updated: " + t,
@@ -712,6 +716,7 @@ function render() {
   const s = t();
   document.documentElement.lang = lang === "pt" ? "pt-PT" : "en";
   $("coin").alt = s.coinAlt;
+  $("tagline").textContent = s.tagline;
   $("lang-pt").setAttribute("aria-pressed", lang === "pt");
   $("lang-en").setAttribute("aria-pressed", lang === "en");
   const rb = $("refresh");
