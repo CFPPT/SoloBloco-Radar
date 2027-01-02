@@ -1,17 +1,17 @@
 {
-  "updated_at": "2027-01-02T02:43:19Z",
+  "updated_at": "2027-01-02T03:26:00Z",
   "public_pool": {
-    "active_workers": 24206,
-    "hashrate_hs": 5.471226708663333e+16,
+    "active_workers": 24198,
+    "hashrate_hs": 5.4458947048778136e+16,
     "fee_bps": 0,
-    "read_at": "2027-01-02T02:43:18Z",
+    "read_at": "2027-01-02T03:25:59Z",
     "source": "https://web.public-pool.io/api/v1/pool"
   },
   "solo_ck": {
-    "users": 35431,
-    "workers": 55796,
-    "hashrate_hs": 3.11e+17,
-    "read_at": "2027-01-02T02:43:19Z",
+    "users": 35381,
+    "workers": 55681,
+    "hashrate_hs": 3.22e+17,
+    "read_at": "2027-01-02T03:26:00Z",
     "source": "https://raw.stats.ckpool.org/pool/pool.status"
   }
 }
